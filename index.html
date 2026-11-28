@@ -128,7 +128,8 @@ b,strong{font-weight:700}
 .asc-chips button.lock{opacity:.32}
 .title-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .title-foot{margin-top:8px;font-size:10.5px;color:var(--dim);letter-spacing:.06em}
-.title-best{margin-top:18px;font-size:12px;color:var(--muted);letter-spacing:.03em;min-height:18px}
+.title-best{margin-top:18px;font-size:12px;color:var(--muted);letter-spacing:.03em;min-height:18px;line-height:1.55}
+.title-best .tb-sub{font-size:11px}
 
 /* ============================================================
    게임 화면
@@ -425,6 +426,36 @@ b,strong{font-weight:700}
 .codex-tabs{display:flex;gap:6px;margin-bottom:10px}
 .codex-tabs button{padding:6px 12px;border-radius:7px;font-size:12.5px;color:var(--muted);border:1px solid rgba(201,162,39,.18)}
 .codex-tabs button.on{color:#22190a;background:linear-gradient(180deg,#e8c66a,#b98f22);border-color:#f0d68a;font-weight:700}
+.codex-detail{display:none;margin-bottom:10px;padding:10px;border-radius:10px;border:1px solid rgba(201,162,39,.3);background:rgba(201,162,39,.06)}
+.codex-detail.show{display:block}
+.cd-head{display:flex;gap:10px;align-items:flex-start}
+.cd-head img{width:52px;height:52px;object-fit:contain;filter:drop-shadow(0 3px 5px #000);flex:0 0 auto}
+.cd-name{font-family:var(--serif);font-size:15px;font-weight:700;display:flex;gap:6px;align-items:center}
+.cd-role{font-size:9.5px;font-weight:700;color:#22190a;background:linear-gradient(180deg,#e8c66a,#b98f22);border-radius:4px;padding:1px 5px;font-family:var(--sans)}
+.cd-role.boss{background:linear-gradient(180deg,#e0604a,#8f2f26);color:#fff0e8}
+.cd-role.elite{background:linear-gradient(180deg,#c8b8a0,#8a7660);color:#1a140c}
+.cd-desc{font-size:11.5px;color:#cbb99a;line-height:1.4;margin-top:2px}
+.cd-stats{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.cd-stats span{font-size:10.5px;color:var(--muted);background:rgba(0,0,0,.32);border-radius:5px;padding:2px 6px}
+.cd-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.cd-chip{font-size:10.5px;color:var(--brass-l);border:1px solid rgba(201,162,39,.3);border-radius:20px;padding:1px 7px}
+.cd-aw{margin-top:8px}
+.cd-label{font-size:9.5px;letter-spacing:.1em;color:var(--dim);margin-bottom:3px}
+.aw-row{display:flex;gap:6px;align-items:center;font-size:11px;color:#d6c8ae;margin-top:3px}
+.aw-row b{font-family:var(--serif)}
+.aw-dot{width:7px;height:7px;border-radius:50%;flex:0 0 auto}
+.cd-note{font-size:10.5px;color:var(--dim);margin-top:8px;line-height:1.35}
+.codex-item{cursor:pointer}
+.codex-item.sel{border-color:var(--brass-l);box-shadow:0 0 0 1px var(--brass-l)}
+.rec-list{display:flex;flex-direction:column;gap:6px}
+.rec-row{display:flex;align-items:center;gap:8px;font-size:12px;padding:7px 9px;border-radius:8px;
+  border:1px solid rgba(201,162,39,.16);background:rgba(20,16,13,.6)}
+.rec-row .rec-rank{width:18px;color:var(--brass);font-weight:700;text-align:center}
+.rec-row b{color:#ffd9a8;font-variant-numeric:tabular-nums}
+.rec-row .rec-seed{color:var(--dim);font-size:10.5px}
+.rec-row .rec-score{margin-left:auto;color:var(--gold);font-variant-numeric:tabular-nums}
+.rec-row .rec-date{color:var(--dim);font-size:10px}
+.rec-empty{font-size:11.5px;color:var(--dim);padding:10px;text-align:center;border:1px dashed rgba(201,162,39,.2);border-radius:8px}
 .codex-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:7px}
 .codex-item{border:1px solid rgba(201,162,39,.16);border-radius:9px;padding:7px;background:rgba(20,16,13,.6);text-align:center}
 .codex-item img{width:100%;height:54px;object-fit:contain;filter:drop-shadow(0 3px 5px #000)}
@@ -564,8 +595,10 @@ b,strong{font-weight:700}
           <div class="asc-chips" id="ascChips"></div>
         </div>
         <div class="title-row">
+          <button class="btn ghost" id="btn-daily">오늘의 도전</button>
           <button class="btn ghost" id="btn-codex">도감</button>
           <button class="btn ghost" id="btn-ach">업적</button>
+          <button class="btn ghost" id="btn-endless">무한 기록</button>
           <button class="btn ghost" id="btn-seed">시드</button>
           <button class="btn ghost" id="btn-help">도움말</button>
         </div>
@@ -1119,7 +1152,7 @@ BA.ENGINE = (() => {
       this.rng = mulberry32(hashSeed(this.seed));
       this.ascension = opts.ascension || 0;
       this.endless = !!opts.endless;
-      this.gold = D.START_GOLD;
+      this.gold = Math.max(30, D.START_GOLD - (this.ascension >= 7 ? (this.ascension - 6) * 4 : 0));
       this.keepMax = 20; this.keepHP = 20;
       this.act = 0; this.wave = 0;         // wave: 0..7
       this.state = 'draft';
@@ -1956,7 +1989,8 @@ BA.ENGINE = (() => {
         }
 
         // 이동
-        let spd = d.spd * Math.pow(D.WAVE_SPD, this.wave) * hpMul / hpMul;
+        const waveSpd = D.WAVE_SPD + (this.ascension >= 8 ? 0.004 * (this.ascension - 7) : 0);
+        let spd = d.spd * Math.pow(waveSpd, this.wave) * hpMul / hpMul;
         if (e.slowT > 0) spd *= (1 - e.slowMul * (1 - (d.slowResist || 0)));
         if (d.dash) {
           e.dashCd -= dt;
@@ -3792,14 +3826,19 @@ BA.UI = (() => {
      ============================================================ */
   function renderTitle() {
     const best = meta.best;
-    $('#titleBest').innerHTML = best
+    const di = dailyInfo();
+    const extra = [];
+    if (meta.daily && meta.daily.key === di.key && meta.daily.best) extra.push(`<span style="color:var(--brass-l)">오늘의 도전 ${meta.daily.best.toLocaleString()}</span>`);
+    if (meta.endless && meta.endless.best) extra.push(`<span style="color:#e0a58a">무한 ${meta.endless.best}W</span>`);
+    $('#titleBest').innerHTML = (best
       ? `최고 기록 <b style="color:var(--brass-l)">${best.toLocaleString()}</b> · ${meta.bestWave ? meta.bestWave : ''} ${meta.bestSeed ? '· <span style="color:var(--dim)">' + meta.bestSeed + '</span>' : ''}`
-      : '아직 세워진 성채가 없다';
+      : '아직 세워진 성채가 없다') + (extra.length ? `<br><span class="tb-sub">${extra.join(' · ')}</span>` : '');
     const chips = $('#ascChips');
     chips.innerHTML = '';
-    for (let i = 0; i <= Math.max(0, meta.asc); i++) {
+    for (let i = 0; i <= Math.min(10, Math.max(0, meta.asc)); i++) {
       const b = el('button', i === 0 ? '' : '', i === 0 ? '기본' : String(i));
       b.dataset.asc = i;
+      b.title = i === 0 ? '기본 난이도' : `승천 ${i} — 적 체력 +${i * 5}%${i >= 7 ? ', 시작 골드 -' + (i - 6) * 4 : ''}${i >= 8 ? ', 적 이동 +' + (i - 7) * 0.4 + '%' : ''}`;
       b.onclick = () => {
         [...chips.children].forEach(c => c.classList.remove('on'));
         b.classList.add('on');
@@ -3809,7 +3848,9 @@ BA.UI = (() => {
     }
     const first = chips.querySelector('button:last-child');
     if (first) first.classList.add('on');
-    $('#titleBest').dataset.asc = Math.max(0, meta.asc);
+    $('#titleBest').dataset.asc = Math.min(10, Math.max(0, meta.asc));
+    const dbtn = $('#btn-daily');
+    if (dbtn) dbtn.textContent = '오늘의 도전';
   }
 
   function startGame(seed, asc, endless) {
@@ -4446,14 +4487,56 @@ BA.UI = (() => {
     const sc = game.score();
     if (sc > meta.best) { meta.best = sc; meta.bestSeed = game.seed; meta.bestWave = `${D.ACTS[Math.min(game.act, 2)].sub}막 ${Math.min(game.wave + 1, 8)}웨이브`; }
     meta.kills += game.totalKills;
+    // 오늘의 도전 기록
+    const di = dailyInfo();
+    if (game.seed === di.seed) {
+      const cur = (meta.daily && meta.daily.key === di.key) ? meta.daily : { key: di.key, best: 0, wave: 0 };
+      if (sc > cur.best) { cur.best = sc; cur.wave = Math.min(game.wave + 1, 8); cur.asc = game.ascension; }
+      meta.daily = cur;
+    }
+    // 무한 침공 기록표
+    if (game.endless) {
+      if (!meta.endless) meta.endless = { best: 0, runs: [] };
+      const w = game.wave + 1;
+      meta.endless.best = Math.max(meta.endless.best || 0, w);
+      meta.endless.runs.push({ wave: w, seed: game.seed, score: sc, kills: game.totalKills, asc: game.ascension, date: new Date().toISOString().slice(0, 10) });
+      meta.endless.runs.sort((a, b) => b.wave - a.wave);
+      meta.endless.runs = meta.endless.runs.slice(0, 5);
+    }
     if (won) {
-      meta.asc = Math.max(meta.asc, game.ascension + 1);
+      meta.asc = Math.min(10, Math.max(meta.asc, game.ascension + 1));
       if (game.ascension >= 1) meta.ach.includes('asc1') || meta.ach.push('asc1');
       if (game.ascension >= 3) meta.ach.includes('asc3') || meta.ach.push('asc3');
       meta.ach.includes('clear') || meta.ach.push('clear');
     }
     if (game.act >= 1) meta.ach.includes('act1') || meta.ach.push('act1');
     saveMeta();
+  }
+
+  /* ---------- 오늘의 도전 · 무한 기록 ---------- */
+  function dailyInfo() {
+    const d = new Date();
+    const key = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+    return { key, seed: 'BA-' + key.slice(2) };
+  }
+
+  function startDaily() {
+    const info = dailyInfo();
+    A.unlock();
+    startGame(info.seed, 0);
+    toast(`오늘의 도전 — ${info.seed} · 같은 판을 모두가 함께 둔다`);
+  }
+
+  function showEndless() {
+    const e = meta.endless || { best: 0, runs: [] };
+    const rows = (e.runs || []).map((r, i) => `<div class="rec-row"><span class="rec-rank">${i + 1}</span><b>${r.wave}W</b>
+        <span class="rec-seed">${r.seed}</span><span class="rec-score">${(r.score || 0).toLocaleString()}</span>
+        <span class="rec-date">${r.date || ''}${r.asc ? ' · 승천' + r.asc : ''}</span></div>`).join('');
+    const m = openModal(`<h2>무한 침공 기록</h2>
+      <div class="sub">최고 <b style="color:#e0a58a">${e.best || 0}웨이브</b> · 최근 5회</div>
+      <div class="rec-list">${rows || '<div class="rec-empty">아직 기록이 없다. 3막을 지킨 뒤 무한 침공으로 이어가라.</div>'}</div>
+      <div class="close-row"><button class="btn" id="eclose">닫기</button></div>`);
+    m.querySelector('#eclose').onclick = closeModal;
   }
 
   function showVictory() {
@@ -4511,27 +4594,110 @@ BA.UI = (() => {
     if (!meta.codex[kind].includes(id)) { meta.codex[kind].push(id); saveMeta(); }
   }
 
+  function codexTraits(d) {
+    const t = [];
+    if (d.boss) t.push(['보스', d.phase2 ? '2페이즈 — ' + d.phase2.title : '']);
+    if (d.elite) t.push(['정예', '처치 골드가 크다']);
+    if (d.armor >= 8) t.push(['방어 ' + d.armor, '발리스타·관통으로 뚫는다']);
+    else if (d.armor > 0) t.push(['방어 ' + d.armor, '']);
+    if (d.physResist) t.push(['물리 저항 ' + Math.round(d.physResist * 100) + '%', '독·화염·번개에 약하다']);
+    if (d.slowResist) t.push(['감속 저항 ' + Math.round(d.slowResist * 100) + '%', '']);
+    if (d.regenAura) t.push(['재생', '독으로 막는다']);
+    if (d.shieldCycle || d.wardAura) t.push(['방벽', '버티는 동안 피해 절반']);
+    if (d.burrow) t.push(['잠수', '땅에 숨으면 탑이 못 겨냥한다']);
+    if (d.summon) t.push(['소환', '']);
+    if (d.curse) t.push(['저주', '탑 공속 -30%']);
+    if (d.breath) t.push(['숨결', '탑을 불태운다']);
+    if (d.dash) t.push(['돌진', '']);
+    if (d.suicide) t.push(['자폭', '성채 피해 2배']);
+    return t;
+  }
+
+  function codexDetailHtml(kind, id) {
+    if (kind === 'tower') {
+      const d = D.TOWERS[id];
+      const aw = D.AWAKEN[id] || [];
+      const stats = [];
+      if (d.dmg) stats.push('피해 ' + d.dmg);
+      if (d.interval && d.kind === 'tower') stats.push('주기 ' + d.interval + 's');
+      if (d.range) stats.push('사거리 ' + d.range);
+      if (d.cost) stats.push('비용 ' + d.cost + '◆');
+      if (d.support) {
+        const p = [];
+        if (d.support.dmg) p.push('피해 +' + Math.round(d.support.dmg * 100) + '%');
+        if (d.support.aspd) p.push('공속 +' + Math.round(d.support.aspd * 100) + '%');
+        if (d.support.crit) p.push('치명 +' + Math.round(d.support.crit * 100) + '%p');
+        if (d.support.status) p.push('상태이상 +' + Math.round(d.support.status * 100) + '%');
+        if (d.support.gold) p.push('골드 +' + d.support.gold);
+        if (d.support.heal) p.push('성채 +' + d.support.heal + '/' + d.support.healEvery + 's');
+        if (p.length) stats.push('인접 ' + p.join(' · '));
+      }
+      if (d.build) {
+        if (d.build.dmg) stats.push('인접 피해 +' + Math.round(d.build.dmg * 100) + '%');
+        if (d.build.goldNow) stats.push('배치 +' + d.build.goldNow + '◆');
+        if (d.build.goldWave) stats.push('웨이브 +' + d.build.goldWave + '◆');
+      }
+      if (d.trap) {
+        if (d.trap.dmg) stats.push('함정 피해 ' + d.trap.dmg);
+        if (d.trap.slow) stats.push('감속 ' + Math.round(d.trap.slow * 100) + '%');
+      }
+      const awHtml = aw.length ? `<div class="cd-aw"><div class="cd-label">각성 갈래</div>` + aw.map((a, i) => {
+        const v = D.AWAKEN_FX[id + ':' + i] || { c: '#ffd76a' };
+        return `<div class="aw-row"><span class="aw-dot" style="background:${v.c};box-shadow:0 0 8px ${v.c}"></span><b style="color:${v.c}">${a.n}</b><span>${a.d}</span></div>`;
+      }).join('') + `</div>` : '';
+      return `<div class="cd-head"><img src="${assetUrl(d.art)}" alt=""><div>
+          <div class="cd-name">${d.name}<span class="cd-role">${d.role}</span></div>
+          <div class="cd-desc">${d.desc}</div></div></div>
+        <div class="cd-stats">${stats.map(x => `<span>${x}</span>`).join('')}</div>
+        ${awHtml}
+        <div class="cd-note">${d.note || ''}</div>`;
+    }
+    if (kind === 'enemy') {
+      const d = D.ENEMIES[id];
+      const tr = codexTraits(d);
+      return `<div class="cd-head"><img src="${assetUrl(d.art)}" alt=""><div>
+          <div class="cd-name">${d.name}${d.boss ? '<span class="cd-role boss">보스</span>' : d.elite ? '<span class="cd-role elite">정예</span>' : ''}</div>
+          <div class="cd-desc">${d.desc || ''}</div></div></div>
+        <div class="cd-stats"><span>체력 ${d.hp}</span><span>방어 ${d.armor}</span><span>속도 ${d.spd}/초</span><span>처치 ${d.bounty}◆</span></div>
+        <div class="cd-chips">${tr.map(([a, b]) => `<span class="cd-chip" title="${b}">${a}${b ? ' · ' + b : ''}</span>`).join('')}</div>
+        ${d.phase2 ? `<div class="cd-note">2페이즈 — ${d.phase2.title}: 이동 ${Math.round((d.phase2.spd - 1) * 100)}%↑, 성채 피해 +${d.phase2.dmg}, 기믹 강화</div>` : ''}`;
+    }
+    const d = D.RELICS.find(x => x.id === id);
+    return `<div class="cd-head"><img src="${assetUrl(d.art)}" alt=""><div>
+        <div class="cd-name">${d.name}</div><div class="cd-desc">${d.desc}</div></div></div>`;
+  }
+
   function showCodex(tab) {
     tab = tab || 'tower';
-    const m = openModal(`<h2>도감</h2><div class="sub">만난 것만 기록된다.</div>
+    const m = openModal(`<h2>도감</h2><div class="sub">만난 것만 기록된다. 항목을 눌러 각성 갈래·약점을 본다.</div>
       <div class="codex-tabs" id="ctabs">
         <button data-t="tower">탑 · 구조물</button><button data-t="enemy">적</button><button data-t="relic">유물</button>
       </div>
+      <div class="codex-detail" id="cdetail"></div>
       <div class="codex-grid" id="cgrid"></div>
       <div class="close-row"><button class="btn" id="cclose">닫기</button></div>`, 'wide');
     const grid = m.querySelector('#cgrid');
+    const box = m.querySelector('#cdetail');
     const draw = t => {
       m.querySelectorAll('#ctabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
-      grid.innerHTML = '';
+      grid.innerHTML = ''; box.innerHTML = '';
       let items = [];
-      if (t === 'tower') items = Object.values(D.TOWERS).map(d => ({ art: d.art, name: d.name, sub: d.role }));
-      if (t === 'enemy') items = Object.values(D.ENEMIES).map(d => ({ art: d.art, name: d.name, sub: d.boss ? '보스' : `방어 ${d.armor} · ${d.spd}칸/초` }));
-      if (t === 'relic') items = D.RELICS.map(d => ({ art: d.art, name: d.name, sub: d.desc }));
+      if (t === 'tower') items = Object.entries(D.TOWERS).map(([id, d]) => ({ id, kind: 'tower', art: d.art, name: d.name, sub: d.role }));
+      if (t === 'enemy') items = Object.entries(D.ENEMIES).map(([id, d]) => ({ id, kind: 'enemy', art: d.art, name: d.name, sub: d.boss ? '보스' : `방어 ${d.armor} · ${d.spd}/초` }));
+      if (t === 'relic') items = D.RELICS.map(d => ({ id: d.id, kind: 'relic', art: d.art, name: d.name, sub: d.desc }));
       const un = meta.codex[t] || [];
       items.forEach(it => {
-        const known = un.includes(Object.values(D.TOWERS).find(x => x.art === it.art)?.id) || un.includes(Object.values(D.ENEMIES).find(x => x.art === it.art)?.id) || un.includes(D.RELICS.find(x => x.art === it.art)?.id);
+        const known = un.includes(it.id);
         const d = el('div', 'codex-item' + (known ? '' : ' locked'));
         d.innerHTML = `<img src="${assetUrl(it.art)}" alt=""><div class="ci-name">${known ? it.name : '???'}</div><div class="ci-sub">${known ? it.sub : '미발견'}</div>`;
+        if (known) d.onclick = () => {
+          A.ui();
+          grid.querySelectorAll('.codex-item').forEach(x => x.classList.remove('sel'));
+          d.classList.add('sel');
+          box.innerHTML = codexDetailHtml(it.kind, it.id);
+          box.classList.add('show');
+          box.scrollIntoView({ block: 'nearest' });
+        };
         grid.appendChild(d);
       });
     };
@@ -4623,6 +4789,7 @@ BA.UI = (() => {
         <button class="btn ghost" id="m-help">도움말</button>
         <button class="btn ghost" id="m-codex">도감</button>
         <button class="btn ghost" id="m-ach">업적</button>
+        <button class="btn ghost" id="m-endless">무한 기록</button>
         <button class="btn ghost" id="m-set">설정</button>
       </div>
       <div class="close-row">
@@ -4632,6 +4799,7 @@ BA.UI = (() => {
     m.querySelector('#m-help').onclick = showHelp;
     m.querySelector('#m-codex').onclick = () => showCodex('tower');
     m.querySelector('#m-ach').onclick = showAch;
+    m.querySelector('#m-endless').onclick = showEndless;
     m.querySelector('#m-set').onclick = showSettings;
     m.querySelector('#m-close').onclick = closeModal;
     m.querySelector('#m-quit').onclick = () => { closeModal(); toTitle(); };
@@ -4652,6 +4820,10 @@ BA.UI = (() => {
     $('#btn-settings').onclick = showSettings;
     $('#btn-help').onclick = showHelp;
     $('#btn-seed').onclick = showSeed;
+    const dbtn = $('#btn-daily');
+    if (dbtn) dbtn.onclick = startDaily;
+    const ebtn = $('#btn-endless');
+    if (ebtn) ebtn.onclick = showEndless;
     $('#btn-menu').onclick = showMenu;
     $('#tsClose').onclick = closeSheet;
     document.querySelectorAll('#speedBox button').forEach(b => {
