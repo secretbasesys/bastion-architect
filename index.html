@@ -1067,6 +1067,19 @@ BA.DATA = (() => {
       { n: '깃발 아래', d: '인접 치명타 +15%p', fx: { buffCritAdd: 0.15 } },
       { n: '행군', d: '인접 공속 +15%', fx: { buffAspdAdd: 0.15 } },
     ],
+    /* 전설 탑 전용 각성 */
+    dragon_fuse: [
+      { n: '용의 숨결', d: '화상 3배 · 방어도 -8', fx: { burnMul: 3, armorShred: 8 } },
+      { n: '쌍둥이 포문', d: '한 번에 2발(추가 발 70%)', fx: { shots: 2, extraMul: 0.7 } },
+    ],
+    storm_fuse: [
+      { n: '눈보라 성소', d: '감속 +15%p · 지속 +50%', fx: { slowAdd: 0.15, slowDurMul: 1.5 } },
+      { n: '천둥 폭풍', d: '연쇄 +2체 · 피해 +25%', fx: { chainsAdd: 2, dmgMul: 1.25 } },
+    ],
+    judge_fuse: [
+      { n: '최후의 심판', d: '체력 40% 이하 즉사', fx: { execute: 0.4 } },
+      { n: '빛의 시선', d: '사거리 +20% · 공속 +30%', fx: { rangeMul: 1.2, intMul: 0.77 } },
+    ],
   };
 
   /* 각성 노드별 전용 연출 (색·스타일) — 시각적 차별화 */
@@ -1085,6 +1098,9 @@ BA.DATA = (() => {
     'ward:0': { c: '#d8fff0', s: 'holy' }, 'ward:1': { c: '#a8f0c0', s: 'bless' },
     'geyser:0': { c: '#ffe0b0', s: 'steam' }, 'geyser:1': { c: '#a8f0e0', s: 'hotspring' },
     'banner:0': { c: '#ff8a6a', s: 'standard' }, 'banner:1': { c: '#ffcf7a', s: 'march' },
+    'dragon_fuse:0': { c: '#ff6a2a', s: 'hellfire' }, 'dragon_fuse:1': { c: '#ffd76a', s: 'twin' },
+    'storm_fuse:0': { c: '#d8f4ff', s: 'blizzard' }, 'storm_fuse:1': { c: '#9fdcff', s: 'arc' },
+    'judge_fuse:0': { c: '#ffe6a8', s: 'exec' }, 'judge_fuse:1': { c: '#f0f0ff', s: 'halo' },
   };
 
   /* ---------- 탑 융합 (둘 다 3단 · 인접 · 골드) ---------- */
@@ -1431,9 +1447,11 @@ BA.ENGINE = (() => {
   }
 
   const TOWER_UP_MUL = [1, 1.45, 2.1, 3.05];      // lv별 피해 배율
+  const LEGEND_UP_MUL = [1, 1.16, 1.34, 1.55];    // 전설 탑은 완만하게 성장
   const TOWER_RANGE_MUL = [1, 1.07, 1.14, 1.22];
   const TOWER_ASPD_MUL = [1, 1.07, 1.15, 1.25];
   const UP_COST = [0.9, 1.7, 2.6];
+  const LEG_UP_COST = [0.6, 1.1, 1.7];   // 전설 탑 강화 비용 계수
   const SELL_RATE = 0.7;
 
   class Game {
@@ -1824,7 +1842,7 @@ BA.ENGINE = (() => {
       const isElem = ['tesla', 'frost', 'flame', 'poison'].includes(t.defId);
       const isSiege = ['bombard', 'geyser'].includes(t.defId);
       const st = {
-        dmg: (d.dmg || 0) * TOWER_UP_MUL[t.lv] * t.buffDmg * (fx.dmgMul || 1) * (sy.elem && isElem ? 1.15 : 1),
+        dmg: (d.dmg || 0) * (t.legend ? LEGEND_UP_MUL[t.lv] : TOWER_UP_MUL[t.lv]) * t.buffDmg * (fx.dmgMul || 1) * (sy.elem && isElem ? 1.15 : 1),
         interval: (d.interval || 1) / (TOWER_ASPD_MUL[t.lv] * t.buffAspd) * (fx.intMul || 1) / (sy.gun && isGun ? 1.08 : 1),
         range: (d.range || 0) * TOWER_RANGE_MUL[t.lv] * rangeRelic * t.buffRange * (fx.rangeMul || 1) * fogMul,
         splash: (d.splash || 0) * (fx.splashMul || 1) * (sy.siege && isSiege ? 1.15 : 1),
@@ -1850,7 +1868,7 @@ BA.ENGINE = (() => {
       const d = D.TOWERS[t.defId];
       if (!D.AWAKEN[t.defId]) return null;
       const disc = (this.relics.includes('relic_sell') ? 0.85 : 1) * (this.relics.includes('relic_awaken') ? 0.7 : 1) * (this.setOn('arcane', 2) ? 0.9 : 1);
-      return Math.max(6, Math.round(d.cost * 3.2 * disc));
+      return Math.max(6, Math.round(d.cost * (d.legend ? 2.4 : 3.2) * disc));
     }
     /* 각성 갈래 전환 */
     reswitchCost(t) {
@@ -2054,7 +2072,7 @@ BA.ENGINE = (() => {
       const d = D.TOWERS[t.defId];
       if (d.kind === 'building') return null;
       const disc = this.relics.includes('relic_sell') ? 0.85 : 1;
-      return Math.max(2, Math.round(d.cost * UP_COST[t.lv] * disc));
+      return Math.max(2, Math.round(d.cost * (t.legend ? LEG_UP_COST[t.lv] : UP_COST[t.lv]) * disc));
     }
     upgrade(t) {
       const c = this.upgradeCost(t);
@@ -2071,7 +2089,7 @@ BA.ENGINE = (() => {
     sellValue(t) {
       const d = D.TOWERS[t.defId];
       let spent = d.cost;
-      for (let i = 0; i < t.lv; i++) spent += d.cost * UP_COST[i];
+      for (let i = 0; i < t.lv; i++) spent += d.cost * (t.legend ? LEG_UP_COST[i] : UP_COST[i]);
       const rate = SELL_RATE + (this.relics.includes('relic_sell') ? 0.15 : 0);
       return Math.max(1, Math.round(spent * rate));
     }
@@ -2687,7 +2705,8 @@ BA.ENGINE = (() => {
       const projType = d.proj === 'shell' ? 'shell' : (d.proj === 'steam' ? 'steam' : (d.proj === 'flask' ? 'flask' : (d.proj === 'shot' ? 'shot' : (d.proj === 'bolt' ? 'bolt' : 'arrow'))));
       const av = t.awVis ? t.awVis.c : null;
       let shots = 1, extraMul = 1;
-      if (t.defId === 'arrow') {
+      if (t.awFx && t.awFx.shots) { shots = t.awFx.shots; extraMul = t.awFx.extraMul || 0.7; }
+      else if (t.defId === 'arrow') {
         if (t.awVis && t.awVis.s === 'twin') { shots = 3; extraMul = 0.6; }
         else if (t.lv >= 3) { shots = 2; extraMul = 0.7; }
       }
@@ -5973,7 +5992,7 @@ BA.UI = (() => {
   function showSettings() {
     const endBest = (meta.endless && meta.endless.best) || 0;
     const dailyToday = (meta.daily && meta.daily.key === dailyInfo().key) ? meta.daily.best : 0;
-    const m = openModal(`<h2>설정</h2><div class="sub">성채의 설계자 · v4.1.0</div>
+    const m = openModal(`<h2>설정</h2><div class="sub">성채의 설계자 · v4.2.0</div>
       <div class="set-stats">
         <div><div class="lbl">런</div><div class="v">${meta.runs || 0}</div></div>
         <div><div class="lbl">누적 처치</div><div class="v">${(meta.kills || 0).toLocaleString()}</div></div>
