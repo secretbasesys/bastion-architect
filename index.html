@@ -100,14 +100,15 @@ b,strong{font-weight:700}
   padding:24px 22px calc(20px + env(safe-area-inset-bottom));
   display:flex;flex-direction:column;align-items:center;text-align:center;
 }
-.crest{width:112px;height:auto;filter:drop-shadow(0 0 18px rgba(255,170,60,.22));margin-bottom:6px}
+.crest{width:132px;height:auto;filter:drop-shadow(0 0 18px rgba(255,170,60,.22));margin-bottom:6px}
 .game-title{
   font-size:clamp(34px,10.5vw,52px);line-height:1.14;padding:0 0 .04em;letter-spacing:.06em;
   color:#f6ecd2;text-shadow:0 2px 0 #000,0 0 26px rgba(255,170,70,.28),0 0 60px rgba(255,120,30,.12);
 }
 .game-title em{display:block;font-style:normal;color:var(--brass-l);
-  background:linear-gradient(180deg,#ffeeb8,#dfb455 55%,#9c7a1c);
+  background:linear-gradient(180deg,#fff4cf,#eac46a 52%,#b8912a);
   -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  padding-bottom:.06em;
   filter:drop-shadow(0 2px 0 rgba(0,0,0,.6));}
 .game-sub{
   font-family:var(--sans);font-size:10.5px;letter-spacing:.46em;color:var(--brass);
@@ -126,7 +127,8 @@ b,strong{font-weight:700}
 .asc-chips button.on{color:#22190a;background:linear-gradient(180deg,#e8c66a,#b98f22);border-color:#f0d68a}
 .asc-chips button.lock{opacity:.32}
 .title-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.title-best{margin-top:22px;font-size:12px;color:var(--muted);letter-spacing:.03em;min-height:18px}
+.title-foot{margin-top:8px;font-size:10.5px;color:var(--dim);letter-spacing:.06em}
+.title-best{margin-top:18px;font-size:12px;color:var(--muted);letter-spacing:.03em;min-height:18px}
 
 /* ============================================================
    게임 화면
@@ -422,10 +424,10 @@ b,strong{font-weight:700}
 .codex-tabs{display:flex;gap:6px;margin-bottom:10px}
 .codex-tabs button{padding:6px 12px;border-radius:7px;font-size:12.5px;color:var(--muted);border:1px solid rgba(201,162,39,.18)}
 .codex-tabs button.on{color:#22190a;background:linear-gradient(180deg,#e8c66a,#b98f22);border-color:#f0d68a;font-weight:700}
-.codex-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.codex-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:7px}
 .codex-item{border:1px solid rgba(201,162,39,.16);border-radius:9px;padding:7px;background:rgba(20,16,13,.6);text-align:center}
-.codex-item img{width:100%;height:62px;object-fit:contain;filter:drop-shadow(0 3px 5px #000)}
-.codex-item.locked img{filter:brightness(0) opacity(.35)}
+.codex-item img{width:100%;height:54px;object-fit:contain;filter:drop-shadow(0 3px 5px #000)}
+.codex-item.locked img{filter:grayscale(1) brightness(.55) opacity(.5)}
 .codex-item .ci-name{font-family:var(--serif);font-size:11.5px;margin-top:3px;color:var(--ivory);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .codex-item .ci-sub{font-size:9.5px;color:var(--dim);line-height:1.25;margin-top:1px}
 .ach-list{display:flex;flex-direction:column;gap:7px}
@@ -525,21 +527,21 @@ b,strong{font-weight:700}
       <button class="icon-btn" id="btn-settings" aria-label="설정">⚙</button>
     </div>
     <div class="title-inner">
-      <svg class="crest" viewBox="0 0 120 82" aria-hidden="true">
+      <svg class="crest" viewBox="0 0 140 92" aria-hidden="true">
         <defs>
           <linearGradient id="cg" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#f0d68a"/><stop offset="1" stop-color="#9c7a1c"/>
+            <stop offset="0" stop-color="#ffeeb8"/><stop offset=".55" stop-color="#dfb455"/><stop offset="1" stop-color="#b8912a"/>
           </linearGradient>
         </defs>
         <g fill="none" stroke="url(#cg)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
-          <path d="M8 74V40l10-7 10 7v34" opacity=".95"/>
-          <path d="M46 74V28l14-10 14 10v46" opacity=".95"/>
-          <path d="M92 74V42l10-7 10 7v32" opacity=".95"/>
-          <path d="M8 40l-4 4M32 40l4 4M46 28l-4 4M74 28l4 4M92 42l-4 4M112 42l4 4" opacity=".6"/>
-          <path d="M50 52h20v22H50z" opacity=".8"/>
-          <path d="M54 52v-6a6 6 0 0 1 12 0v6" opacity=".7"/>
-          <path d="M2 74h116" opacity=".9"/>
-          <circle cx="60" cy="14" r="3" fill="url(#cg)" stroke="none"/>
+          <path d="M8 84h124" opacity=".9"/>
+          <path d="M20 84V50h6V42h6v8h6V42h6v8h6v34" opacity=".55"/>
+          <path d="M96 84V50h6V42h6v8h6V42h6v8h6v34" opacity=".55"/>
+          <path d="M46 84V34h6v-8h6v8h6v-8h6v8h6v-8h6v8h6v50" opacity=".95"/>
+          <path d="M58 84V66a12 12 0 0 1 24 0v18" opacity=".9"/>
+          <path d="M64 84V68a6 6 0 0 1 12 0v16" opacity=".45"/>
+          <circle cx="70" cy="70" r="1.6" fill="url(#cg)" stroke="none"/>
+          <path d="M26 60h12M102 60h12" opacity=".4"/>
         </g>
       </svg>
       <h1 class="game-title">성채의<em>설계자</em></h1>
@@ -559,6 +561,7 @@ b,strong{font-weight:700}
         </div>
       </div>
       <p class="title-best" id="titleBest"></p>
+      <p class="title-foot">탑 12 · 함정 2 · 구조물 2 · 적 13 · 유물 10 · 각성 24</p>
     </div>
   </section>
 
@@ -657,7 +660,7 @@ window.BA = window.BA || {};
 BA.DATA = (() => {
   const COLS = 8, ROWS = 10;
   const KEEP = { x: 3, y: 8, w: 2, h: 2 };
-  const START_GOLD = 55;
+  const START_GOLD = 65;
 
   /* ---------- 타워 · 함정 · 구조물 ---------- */
   const TOWERS = {
@@ -855,16 +858,16 @@ BA.DATA = (() => {
       desc: '방어도 10의 정예. 처치 골드가 크다.',
     },
     boss_gatekeeper: {
-      id: 'boss_gatekeeper', art: 'boss_gatekeeper', name: '성문 파수꾼', hp: 2350, spd: 0.42, armor: 12, bounty: 30, dmg: 7, size: 1.25,
+      id: 'boss_gatekeeper', art: 'boss_gatekeeper', name: '성문 파수꾼', hp: 1950, spd: 0.42, armor: 12, bounty: 30, dmg: 7, size: 1.25,
       boss: true, shieldCycle: { every: 8, dur: 3 }, desc: '8초마다 방패를 올려 3초간 피해를 절반으로 줄인다.',
     },
     boss_hierarch: {
-      id: 'boss_hierarch', art: 'boss_hierarch', name: '역병 대주교', hp: 3650, spd: 0.4, armor: 8, bounty: 40, dmg: 8, size: 1.3,
+      id: 'boss_hierarch', art: 'boss_hierarch', name: '역병 대주교', hp: 3300, spd: 0.4, armor: 8, bounty: 40, dmg: 8, size: 1.3,
       boss: true, summon: { every: 9, id: 'skeleton', n: 2 }, curse: { every: 12, dur: 5 },
       desc: '해골을 소환하고, 12초마다 탑의 공격 속도를 30% 늦춘다.',
     },
     boss_wyrm: {
-      id: 'boss_wyrm', art: 'boss_wyrm', name: '성채를 삼키는 고룡', hp: 5600, spd: 0.34, armor: 14, bounty: 60, dmg: 10, size: 1.45,
+      id: 'boss_wyrm', art: 'boss_wyrm', name: '성채를 삼키는 고룡', hp: 5200, spd: 0.34, armor: 14, bounty: 60, dmg: 10, size: 1.45,
       boss: true, breath: { every: 7, dur: 2.4, radius: 1.6 }, enrage: 0.5,
       desc: '7초마다 화염 숨결로 탑을 불태우고, 체력 절반에서 격노한다.',
     },
@@ -910,7 +913,7 @@ BA.DATA = (() => {
     { name: '용의 성채', sub: 'III', bg: '지평선에서 고룡의 날개가 성벽을 가린다.' },
   ];
 
-  const WAVE_HP = 1.14;      // 막 내 웨이브당 체력 배율
+  const WAVE_HP = 1.145;      // 막 내 웨이브당 체력 배율
   const ACT_HP = [1.0, 1.3, 1.66];
   const WAVE_SPD = 1.012;
 
@@ -1474,7 +1477,7 @@ BA.ENGINE = (() => {
       const within = this.wave < 8 ? this.wave : 8 + (this.wave - 8) * 1.4;
       const actMul = this.act < 3 ? D.ACT_HP[this.act] : D.ACT_HP[2];
       const endMul = this.wave >= 8 ? 1 + (this.wave - 7) * 0.55 : 1;
-      const asc = 1 + this.ascension * 0.07;
+      const asc = 1 + this.ascension * 0.05;
       return Math.pow(D.WAVE_HP, within) * actMul * endMul * asc;
     }
 
@@ -1509,7 +1512,7 @@ BA.ENGINE = (() => {
 
     spawn(id) {
       const d = D.ENEMIES[id];
-      const hpMul = this.waveHP();
+      const hpMul = this.waveHP() * (d.boss ? 1 - this.ascension * 0.02 : 1);
       const e = {
         uid: this.enemySeq++, id, def: d,
         hp: d.hp * hpMul, maxHp: d.hp * hpMul,
@@ -1607,7 +1610,12 @@ BA.ENGINE = (() => {
         if (d.shieldCycle) {
           if (e.shieldT > 0) e.shieldT -= dt;
           e.shieldCd -= dt;
-          if (e.shieldCd <= 0) { e.shieldCd = d.shieldCycle.every; e.shieldT = d.shieldCycle.dur; this.fxRing(Math.floor(this.posAt(e.d).x), Math.floor(this.posAt(e.d).y), '#8fa9d8'); }
+          if (e.shieldCd <= 0) {
+            e.shieldCd = d.shieldCycle.every; e.shieldT = d.shieldCycle.dur;
+            const q = this.posAt(e.d);
+            this.fxRing(Math.floor(q.x), Math.floor(q.y), '#8fa9d8');
+            this.fxText(Math.floor(q.x), Math.floor(q.y) - 1, '방패', 'frost');
+          }
         }
         if (d.summon) {
           e.summonCd -= dt;
@@ -1626,6 +1634,7 @@ BA.ENGINE = (() => {
             e.curseCd = d.curse.every;
             for (const t of this.towers) t.aspdDebuffT = d.curse.dur;
             this.fxPush({ type: 'curse' });
+            this.fxText(Math.floor(this.posAt(e.d).x), Math.floor(this.posAt(e.d).y) - 1, '저주', 'boss');
             this.note('대주교의 저주 — 탑의 공격이 느려진다');
           }
         }
@@ -1642,6 +1651,8 @@ BA.ENGINE = (() => {
                 if (Math.hypot(t.x + 0.5 - p.x, t.y + 0.5 - p.y) <= d.breath.radius) t.disabledT = d.breath.dur;
               }
               this.fxPush({ type: 'breath', x: p.x, y: p.y, r: d.breath.radius, life: d.breath.dur });
+              this.fxText(Math.floor(p.x), Math.floor(p.y) - 1, '숨결', 'boss');
+              this.note('고룡의 숨결 — 사거리 안 탑이 불탄다');
               this.shake(3);
             }
           }
@@ -1970,7 +1981,7 @@ BA.ENGINE = (() => {
 
     _waveClear() {
       // 보너스
-      let bonus = 2 + Math.floor(this.wave / 3);
+      let bonus = 3 + Math.floor(this.wave / 2);
       if (this.waveLeaks === 0) bonus += 2;
       if (this.relics.includes('relic_interest')) bonus += Math.min(4, Math.floor(this.gold * 0.1));
       // 조세 금고 / 정원
@@ -2270,6 +2281,13 @@ BA.RENDER = (() => {
     eh.addColorStop(0, 'rgba(0,0,0,.3)'); eh.addColorStop(.18, 'rgba(0,0,0,0)');
     eh.addColorStop(.82, 'rgba(0,0,0,0)'); eh.addColorStop(1, 'rgba(0,0,0,.3)');
     b.fillStyle = eh; b.fillRect(bx, by, bw, bh);
+    const act = Math.min(game.act, 2);
+    if (act === 1) { b.fillStyle = 'rgba(50,110,70,.07)'; b.fillRect(bx, by, bw, bh); }
+    if (act === 2) {
+      const eg = b.createLinearGradient(0, by + bh, 0, by);
+      eg.addColorStop(0, 'rgba(190,60,25,.10)'); eg.addColorStop(1, 'rgba(0,0,0,0)');
+      b.fillStyle = eg; b.fillRect(bx, by, bw, bh);
+    }
     b.restore();
     // 셀 눈금 · 개별 음영
     for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
@@ -2429,10 +2447,8 @@ BA.RENDER = (() => {
       // 받침 그림자
       b.fillStyle = 'rgba(0,0,0,.45)';
       b.beginPath(); b.ellipse(x + cs / 2, y + cs * 0.86, cs * 0.33, cs * 0.12, 0, 0, 7); b.fill();
-      b.filter = 'brightness(1.2) contrast(1.04)';
       const recoil = t.recoil ? t.recoil * cs * 0.05 : 0;
       b.drawImage(im, x + cs / 2 - s / 2, y + cs - s * 0.86 + recoil, s, s);
-      b.filter = 'none';
       // 발사 섬광
       if (t.muzzle > 0) {
         const mx = x + cs / 2, my = y + cs * 0.22 + recoil;
@@ -2551,6 +2567,17 @@ BA.RENDER = (() => {
     };
     torch(ox - 10, oy - 8);
     torch(ox + cs * COLS + 10, oy - 8);
+    // 막별 공기색
+    const act = Math.min(game.act, 2);
+    if (act === 1) {
+      const fog = ctx.createLinearGradient(0, 0, 0, H);
+      fog.addColorStop(0, 'rgba(60,120,80,.10)'); fog.addColorStop(.6, 'rgba(40,90,60,.05)'); fog.addColorStop(1, 'rgba(20,40,30,.10)');
+      ctx.fillStyle = fog; ctx.fillRect(0, 0, W, H);
+    } else if (act === 2) {
+      const em = ctx.createLinearGradient(0, H, 0, 0);
+      em.addColorStop(0, 'rgba(200,70,30,.13)'); em.addColorStop(.55, 'rgba(150,40,20,.05)'); em.addColorStop(1, 'rgba(60,10,10,.10)');
+      ctx.fillStyle = em; ctx.fillRect(0, 0, W, H);
+    }
   }
 
   function drawHighlights(game, ui) {
@@ -2716,10 +2743,14 @@ BA.RENDER = (() => {
         gl.addColorStop(1, 'rgba(255,150,60,0)');
         ctx.fillStyle = gl;
         ctx.beginPath(); ctx.arc(x, y, h * 0.42, 0, 7); ctx.fill();
-        ctx.filter = e.hurtT > 0 ? 'brightness(2.1) saturate(.5)' : 'brightness(1.22) contrast(1.06)';
-        ctx.shadowColor = 'rgba(0,0,0,.85)'; ctx.shadowBlur = Math.max(3, cs * 0.12);
         ctx.drawImage(im, x - h / 2, y + cs * 0.12 - h, h, h);
-        ctx.filter = 'none'; ctx.shadowBlur = 0;
+        if (e.hurtT > 0) {
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = Math.min(0.5, e.hurtT * 2.4);
+          ctx.drawImage(im, x - h / 2, y + cs * 0.12 - h, h, h);
+          ctx.restore();
+        }
       }
       ctx.restore();
       // 상태 표시
@@ -3633,7 +3664,7 @@ BA.UI = (() => {
   function endStats(g) {
     return `<div class="end-stats">
       <div class="es"><div class="k">점수</div><div class="v big">${g.score().toLocaleString()}</div></div>
-      <div class="es"><div class="k">도달</div><div class="v">${D.ACTS[Math.min(g.act, 2)].sub}막 ${Math.min(g.wave + 1, 8)}웨이브</div></div>
+      <div class="es"><div class="k">도달</div><div class="v">${g.state === 'victory' ? '3막 완주' : D.ACTS[Math.min(g.act, 2)].sub + '막 ' + Math.min(g.wave + 1, 8) + '웨이브'}</div></div>
       <div class="es"><div class="k">처치</div><div class="v">${g.totalKills}</div></div>
       <div class="es"><div class="k">침공로</div><div class="v">${g.path.length}칸</div></div>
       <div class="es"><div class="k">탑</div><div class="v">${g.towers.length}기</div></div>
@@ -3660,7 +3691,7 @@ BA.UI = (() => {
     A.victory();
     const m = openModal(`
       <h2>성채는 서 있다</h2>
-      <div class="sub">세 막의 침공을 모두 격퇴했다. ${game.ascension > 0 ? '승천 ' + game.ascension + ' — ' : ''}이제 더 높은 승천이 열린다.</div>
+      <div class="sub">세 막의 침공을 모두 격퇴했다. ${game.ascension > 0 ? '승천 ' + game.ascension + ' — ' : ''}이제 <b style="color:var(--brass-l)">승천 ${game.ascension + 1}</b>이 열린다.</div>
       ${endStats(game)}
       <div class="close-row">
         <button class="btn ghost" id="v-title">타이틀</button>
@@ -3754,7 +3785,7 @@ BA.UI = (() => {
   }
 
   function showSettings() {
-    const m = openModal(`<h2>설정</h2><div class="sub">성채의 설계자 · v1.1.0</div>
+    const m = openModal(`<h2>설정</h2><div class="sub">성채의 설계자 · v1.2.0</div>
       <div class="set-row"><div><div class="lbl">효과음</div><div class="hint">WebAudio로 합성한 타격·폭발·종소리</div></div>
         <button class="switch ${meta.sound ? 'on' : ''}" id="swSound"></button></div>
       <div class="set-row"><div><div class="lbl">기록 초기화</div><div class="hint">업적·도감·최고 점수·승천 해금을 지운다</div></div>
