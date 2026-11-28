@@ -702,6 +702,11 @@ b,strong{font-weight:700}
 
 @media (min-width:900px){ .side{overflow-y:auto;max-height:100%;scrollbar-width:thin} }
 
+/* 결산 유물 세트 */
+.end-sets{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.es-chip{font-size:10.5px;padding:2px 7px;border-radius:20px;color:#c8b8ff;border:1px solid rgba(160,120,240,.4);background:rgba(120,90,200,.12)}
+.es-chip.on3{color:#ffe6b0;border-color:rgba(232,198,106,.6);background:linear-gradient(90deg,rgba(201,162,39,.16),rgba(140,100,220,.16))}
+
 </style>
 </head>
 <body>
@@ -1961,8 +1966,9 @@ BA.ENGINE = (() => {
       for (const t of this.towers) {
         if (t.lv < 3 || t.legend) continue;
         for (const o of this.fusionOptions(t)) {
-          if (this.fuseNotice.has(t.uid + ':' + o.other.uid + ':' + o.f.id)) continue;
-          this.fuseNotice.add(t.uid + ':' + o.other.uid + ':' + o.f.id);
+          const pair = Math.min(t.uid, o.other.uid) + ':' + Math.max(t.uid, o.other.uid) + ':' + o.f.id;
+          if (this.fuseNotice.has(pair)) continue;
+          this.fuseNotice.add(pair);
           this.notes.push({ type: 'fuseReady', name: D.TOWERS[o.f.result].name, a: D.TOWERS[t.defId].name, b: D.TOWERS[o.other.defId].name });
         }
       }
@@ -3622,33 +3628,30 @@ BA.RENDER = (() => {
     b.fillStyle = g2; b.beginPath(); b.arc(sx, sy, cs * .72, 0, 7); b.fill();
     b.save();
     b.translate(sx, sy); b.rotate(ang);
-    // 문루: 길 양옆 초소 기둥 + 황동 들보 (길을 가리지 않게)
+    // 문루: 길 양옆(수직 방향)의 초소 기둥 + 황동 들보
     const pillar = (o) => {
-      const w = Math.max(5, cs * 0.16), hgt = cs * 0.52;
-      // 기둥 그림자
-      b.fillStyle = 'rgba(0,0,0,.45)';
-      b.fillRect(o * cs * .44 - w / 2 + 1.5, -hgt * 0.30 + 2, w, hgt * 0.62);
-      // 기둥 몸통
-      const pg = b.createLinearGradient(o * cs * .44 - w / 2, 0, o * cs * .44 + w / 2, 0);
+      const w = Math.max(4, cs * 0.12), hgt = cs * 0.34;
+      const cx0 = 0, cy0 = o * cs * 0.44;
+      b.fillStyle = 'rgba(0,0,0,.4)';
+      b.fillRect(cx0 - w / 2 + 1.5, cy0 - hgt + 2, w, hgt);
+      const pg = b.createLinearGradient(cx0 - w / 2, 0, cx0 + w / 2, 0);
       pg.addColorStop(0, '#8a7860'); pg.addColorStop(.45, '#5c4c3c'); pg.addColorStop(1, '#2e251c');
       b.fillStyle = pg;
-      b.fillRect(o * cs * .44 - w / 2, -hgt * 0.30, w, hgt * 0.58);
-      // 황동 갓 + 화톳불
+      b.fillRect(cx0 - w / 2, cy0 - hgt, w, hgt * 0.9);
       b.fillStyle = '#c9a227';
-      b.fillRect(o * cs * .44 - w * .72, -hgt * 0.34, w * 1.44, Math.max(2.5, cs * .045));
-      const fg = b.createRadialGradient(o * cs * .44, -hgt * 0.42, 0.5, o * cs * .44, -hgt * 0.42, cs * .16);
-      fg.addColorStop(0, 'rgba(255,220,150,.95)'); fg.addColorStop(1, 'rgba(255,150,60,0)');
+      b.fillRect(cx0 - w * .75, cy0 - hgt - Math.max(2, cs * .03), w * 1.5, Math.max(2, cs * .03));
+      const fg = b.createRadialGradient(cx0, cy0 - hgt - cs * .04, 0.5, cx0, cy0 - hgt - cs * .04, cs * .14);
+      fg.addColorStop(0, 'rgba(255,220,150,.85)'); fg.addColorStop(1, 'rgba(255,150,60,0)');
       b.fillStyle = fg;
-      b.beginPath(); b.arc(o * cs * .44, -hgt * 0.42, cs * .16, 0, 7); b.fill();
+      b.beginPath(); b.arc(cx0, cy0 - hgt - cs * .04, cs * .14, 0, 7); b.fill();
     };
     pillar(-1); pillar(1);
-    // 들보
-    const beam = b.createLinearGradient(0, -cs * .26, 0, -cs * .18);
-    beam.addColorStop(0, '#7a6650'); beam.addColorStop(1, '#3a2e22');
+    // 들보 (길을 가로질러)
+    const beam = b.createLinearGradient(0, -cs * .46, 0, cs * .46);
+    beam.addColorStop(0, '#3a2e22'); beam.addColorStop(.5, '#7a6650'); beam.addColorStop(1, '#3a2e22');
     b.fillStyle = beam;
-    b.fillRect(-cs * .44, -cs * .255, cs * .88, Math.max(3, cs * .07));
-    b.fillStyle = 'rgba(255,226,180,.18)';
-    b.fillRect(-cs * .44, -cs * .255, cs * .88, 1);
+    b.fillRect(-cs * .055, -cs * .46, cs * .11, cs * .92);
+    // 문턱
     // 문턱
     b.fillStyle = 'rgba(150,130,104,.5)';
     b.fillRect(-cs * .40, -cs * .015, cs * .80, Math.max(1.5, cs * .03));
@@ -3682,6 +3685,39 @@ BA.RENDER = (() => {
       const s = cs * 0.86;
       b.drawImage(im, x - s / 2, y - s / 2, s, s);
       b.restore();
+    }
+  }
+
+  /* 융합 가능한 두 탑 사이의 표식 */
+  function drawFusionLinks(game) {
+    if (!game.fusionOptions) return;
+    const T = performance.now() / 1000;
+    for (const t of game.towers) {
+      if (t.lv < 3 || t.legend) continue;
+      const opts = game.fusionOptions(t);
+      for (const o of opts) {
+        if (t.uid > o.other.uid) continue;
+        const ax = px(t.x) + cs / 2, ay = py(t.y) + cs / 2;
+        const bx = px(o.other.x) + cs / 2, by = py(o.other.y) + cs / 2;
+        const mx = (ax + bx) / 2, my = (ay + by) / 2;
+        ctx.save();
+        ctx.globalAlpha = 0.32 + 0.18 * (0.5 + 0.5 * Math.sin(T * 2.2));
+        ctx.strokeStyle = '#d8b8ff'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+        ctx.setLineDash([]);
+        const r = Math.max(7, cs * 0.17);
+        ctx.fillStyle = 'rgba(18,10,28,.86)';
+        ctx.beginPath(); ctx.arc(mx, my, r, 0, 7); ctx.fill();
+        ctx.strokeStyle = 'rgba(228,206,255,.9)'; ctx.lineWidth = 1.3; ctx.stroke();
+        ctx.fillStyle = '#ecdcff';
+        ctx.font = `700 ${Math.max(8, Math.round(cs * 0.17))}px ${SANS}`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('융', mx, my + 0.5);
+        ctx.globalAlpha = 0.30;
+        ctx.strokeStyle = 'rgba(228,206,255,.9)'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(bx, by, cs * 0.45, 0, 7); ctx.stroke();
+        ctx.restore();
+      }
     }
   }
 
@@ -3882,6 +3918,7 @@ BA.RENDER = (() => {
     drawPreviewPath(game, ui);
     drawTraps(game);
     drawTowers(game);
+    drawFusionLinks(game);
 
     // 선택된 탑 사거리
     if (ui.selTower) {
@@ -5369,7 +5406,7 @@ BA.UI = (() => {
         toast(`${n.name} ${n.tier}/3 — ${n.bonus}`, 'ach');
         A.upgrade();
       } else if (n.type === 'fuseReady') {
-        toast(`융합 가능 — ${n.a} + ${n.b} → ${n.name}`, 'ach');
+        toast(`융합 가능 — ${n.name}`, 'ach');
         A.upgrade();
       }
     }
@@ -5512,6 +5549,10 @@ BA.UI = (() => {
     const conHtml = (g.contracts && g.contracts.length) ? `<div class="end-contr">계약 ` + g.contracts.map(id => {
       const c = D.CONTRACTS.find(x => x.id === id); return c ? c.name : id;
     }).join(' · ') + ` <b>×${g.contractMul.toFixed(2)}</b></div>` : '';
+    const setStates = g.setStates ? g.setStates() : [];
+    const setOn = setStates.filter(x => x.on2);
+    const setHtml = setOn.length ? `<div class="end-sets">` + setOn.map(x =>
+      `<span class="es-chip${x.on3 ? ' on3' : ''}">${x.name} ${x.n}/3</span>`).join('') + `</div>` : '';
     const relHtml = g.relics.length ? `<div class="end-relics">` + g.relics.map(id => {
       const r = D.RELICS.find(x => x.id === id);
       return `<span title="${r.name} — ${r.desc}"><img src="${assetUrl(r.art)}" alt=""></span>`;
@@ -5521,9 +5562,9 @@ BA.UI = (() => {
       <div class="es"><div class="k">도달</div><div class="v">${g.state === 'victory' ? D.ACTS.length + '막 완주' : D.ACTS[Math.min(g.act, D.ACTS.length - 1)].sub + '막 ' + Math.min(g.wave + 1, 8) + '웨이브'}</div></div>
       <div class="es"><div class="k">처치</div><div class="v">${g.totalKills}</div></div>
       <div class="es"><div class="k">침공로</div><div class="v">${g.path.length}칸</div></div>
-      <div class="es"><div class="k">탑</div><div class="v">${g.towers.length}기</div></div>
+      <div class="es"><div class="k">탑</div><div class="v">${g.towers.length}기${g.legendCount && g.legendCount() ? ' · 전설 ' + g.legendCount() : ''}</div></div>
       <div class="es"><div class="k">남은 성채</div><div class="v">${g.keepHP} / ${g.keepMax}</div></div>
-    </div>${conHtml}${topHtml}${relHtml}`;
+    </div>${conHtml}${topHtml}${setHtml}${relHtml}`;
   }
 
   function recordRun(won) {
@@ -5834,7 +5875,8 @@ BA.UI = (() => {
           <div class="cd-desc">${d.desc || ''}</div></div></div>
         <div class="cd-stats"><span>체력 ${d.hp}</span><span>방어 ${d.armor}</span><span>속도 ${d.spd}/초</span><span>처치 ${d.bounty}◆</span></div>
         <div class="cd-chips">${tr.map(([a, b]) => `<span class="cd-chip" title="${b}">${a}${b ? ' · ' + b : ''}</span>`).join('')}</div>
-        ${d.phase2 ? `<div class="cd-note">2페이즈 — ${d.phase2.title}: 이동 ${Math.round((d.phase2.spd - 1) * 100)}%↑, 성채 피해 +${d.phase2.dmg}, 기믹 강화</div>` : ''}`;
+        ${d.phase2 ? `<div class="cd-note">2페이즈 — ${d.phase2.title}: 이동 ${Math.round((d.phase2.spd - 1) * 100)}%↑, 성채 피해 +${d.phase2.dmg}, 기믹 강화</div>` : ''}
+        ${d.phase3 ? `<div class="cd-note" style="color:#e8d8a0">3페이즈 — ${d.phase3.title}: 이동 ${Math.round((d.phase3.spd - 1) * 100)}%↑, 성채 피해 +${d.phase3.dmg}, 파동·저주·소환 동시 강화</div>` : ''}`;
     }
     const d = D.RELICS.find(x => x.id === id);
     const set = D.RELIC_SETS.find(st => st.relics.includes(id));
@@ -5899,7 +5941,7 @@ BA.UI = (() => {
   function showSettings() {
     const endBest = (meta.endless && meta.endless.best) || 0;
     const dailyToday = (meta.daily && meta.daily.key === dailyInfo().key) ? meta.daily.best : 0;
-    const m = openModal(`<h2>설정</h2><div class="sub">성채의 설계자 · v3.9.0</div>
+    const m = openModal(`<h2>설정</h2><div class="sub">성채의 설계자 · v4.0.0</div>
       <div class="set-stats">
         <div><div class="lbl">런</div><div class="v">${meta.runs || 0}</div></div>
         <div><div class="lbl">누적 처치</div><div class="v">${(meta.kills || 0).toLocaleString()}</div></div>
@@ -5942,7 +5984,7 @@ BA.UI = (() => {
         <div class="help-step"><span class="n">3</span><div><b>미리보기를 읽는다.</b> 칸을 탭하면 새 경로·사거리 원·인접 시너지 ★가 즉시 보인다. 한 번 더 탭하면 확정.</div></div>
         <div class="help-step"><span class="n">4</span><div><b>골드로 강화한다.</b> 탑을 눌러 3단까지 강화하고 각성한다. 배치 단계의 <b>상점</b>에서 특산품을 사거나 유물을 새로고침한다.</div></div>
         <div class="help-step"><span class="n">5</span><div><b>3단 탑 둘을 융합한다.</b> 정해진 두 탑을 나란히 3단까지 올린 뒤 탑을 누르면 <b>전설</b>로 승급한다 — 용린 포대·폭풍우 성소·심판의 성광.</div></div>
-        <div class="help-step"><span class="n">6</span><div><b>세 막을 버틴다.</b> 8웨이브마다 보스. 막을 끝내면 유물 하나를 얻는다. 성채 체력이 0이면 끝.</div></div>
+        <div class="help-step"><span class="n">6</span><div><b>다섯 막을 버틴다.</b> 8웨이브마다 보스, 마지막은 <b>세 번 변하는 설계자</b>. 막을 끝내면 유물 하나 — 세트 2/3개로 추가 효과. 성채 체력이 0이면 끝.</div></div>
       </div>
       <div class="close-row"><button class="btn" id="hclose">알겠다</button></div>`);
     $('#hclose').onclick = closeModal;
@@ -5955,7 +5997,7 @@ BA.UI = (() => {
         <div class="help-step"><span class="n">1</span><div><b>카드를 골라 땅에 놓는다.</b> 매 웨이브 사이 3장 중 1장을 무료로 배치한다.</div></div>
         <div class="help-step"><span class="n">2</span><div><b>길은 침공로 끝에서만 자란다.</b> 길이 길수록 적이 오래 맞는다. 칸을 탭하면 새 경로가 미리 보인다.</div></div>
         <div class="help-step"><span class="n">3</span><div><b>골드로 탑을 키운다.</b> 탑을 눌러 3단 강화, 그다음 각성. 성채 체력 0이면 끝.</div></div>
-        <div class="help-step"><span class="n">4</span><div><b>상점과 편성을 쓴다.</b> 배치 단계의 <b>상점</b>에서 특산품을 사고, 같은 계열 탑을 모으면 <b>시너지</b>가 켜진다.</div></div>
+        <div class="help-step"><span class="n">4</span><div><b>상점·편성·융합.</b> 상점에서 특산품을 사고, 같은 계열 탑을 모으면 <b>시너지</b>가 켜진다. 3단 탑 둘을 붙이면 보랏빛 <b>융</b> 표식이 뜬다 — 탑을 눌러 전설로 융합하라.</div></div>
       </div>
       <div class="close-row"><button class="btn primary" id="frGo">성벽을 세우자</button></div>`);
     m.querySelector('#frGo').onclick = closeModal;
