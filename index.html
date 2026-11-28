@@ -710,6 +710,70 @@ b,strong{font-weight:700}
 .cd-recipe{margin-bottom:8px;font-size:11.5px;color:#d8c8ff;background:rgba(120,90,200,.12);border:1px solid rgba(160,120,240,.3);border-radius:7px;padding:6px 8px}
 .cd-recipe .cd-cost{color:var(--gold);font-weight:700}
 
+/* ===== v4.5 전투 기록 · 웨이브 결산 · 융합 도우미 ===== */
+.wave-card{position:absolute;left:50%;top:24%;transform:translate(-50%,-6px) scale(.97);z-index:7;width:min(330px,94%);
+  display:none;flex-direction:column;gap:5px;padding:9px 11px;border-radius:12px;
+  background:linear-gradient(165deg,rgba(24,19,15,.97),rgba(10,8,7,.95));
+  border:1px solid rgba(201,162,39,.42);box-shadow:0 14px 40px rgba(0,0,0,.66),0 0 30px rgba(201,162,39,.08);
+  opacity:0;pointer-events:none}
+.wave-card.show{display:flex;animation:waveCardIn .3s ease forwards}
+@keyframes waveCardIn{from{opacity:0;transform:translate(-50%,4px) scale(.97)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+.wc-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.wc-t{font-family:var(--serif);font-size:12.5px;font-weight:700;color:var(--brass-l);letter-spacing:.03em}
+.wc-sub{font-size:9.5px;color:var(--dim);text-align:right}
+.wc-total{font-size:10px;color:var(--muted)}
+.wc-total b{font-size:13.5px;color:var(--ivory);font-variant-numeric:tabular-nums}
+.wc-more{color:var(--dim);font-size:9px}
+.wc-rows{display:flex;flex-direction:column;gap:4px}
+.wc-row{display:flex;align-items:center;gap:6px;font-size:10px;color:#d8cbb2}
+.wc-rank{width:11px;text-align:center;color:var(--dim);font-size:9px}
+.wc-row img{width:18px;height:18px;object-fit:contain;filter:drop-shadow(0 2px 2px #000)}
+.wc-bar{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.06);overflow:hidden}
+.wc-bar i{display:block;height:100%;background:linear-gradient(90deg,#8f6a1e,#e8c66a);border-radius:3px}
+.wc-row b{font-variant-numeric:tabular-nums;color:var(--ivory);min-width:42px;text-align:right;font-size:10.5px}
+.wc-none{font-size:9.5px;color:var(--dim)}
+
+.ts-combat{margin-bottom:7px;border:1px solid rgba(201,162,39,.13);border-radius:7px;background:rgba(0,0,0,.2);padding:5px 7px 6px}
+.tc-head{display:flex;justify-content:space-between;align-items:center;font-size:9px;color:var(--dim);letter-spacing:.05em;margin-bottom:3px}
+.tc-live{font-size:8.5px;color:#6b5a44;letter-spacing:0}
+.tc-live.on{color:#9fe08a}
+.tc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.tc-grid .k{font-size:8.5px;color:var(--dim);letter-spacing:.02em}
+.tc-grid .v{font-size:12px;font-weight:700;color:var(--ivory);font-variant-numeric:tabular-nums;line-height:1.18}
+.tc-grid .v.hot{color:#ffd76a}
+.tc-wave{margin-top:3px;font-size:9px;color:var(--muted)}
+.tc-wave b{color:var(--brass-l);font-variant-numeric:tabular-nums}
+
+.fusion-tag{font-size:8.5px;padding:1px 5px;border-radius:8px;background:rgba(150,110,220,.16);border:1px solid rgba(170,130,240,.32);color:#c0a8e8;white-space:nowrap}
+.fusion-tag.hot{background:rgba(170,130,240,.3);color:#eadcff;border-color:rgba(200,170,255,.6)}
+.board-info .bi.fuse-hot{border-color:rgba(190,150,255,.55);color:#d8c0ff;background:rgba(90,60,150,.3)}
+.btn.fuse-hot{border-color:rgba(190,150,255,.6);color:#e8d8ff;background:rgba(90,60,150,.22)}
+
+.fusion-modal{width:min(500px,94vw);max-height:86%}
+.fusion-list{display:flex;flex-direction:column;gap:7px;margin:7px 0 9px;overflow-y:auto;min-height:0}
+.fusion-card{border:1px solid rgba(201,162,39,.16);border-radius:10px;padding:7px 9px;background:rgba(18,14,12,.72)}
+.fusion-card.ready{border-color:rgba(190,150,255,.55);box-shadow:0 0 18px rgba(140,90,220,.14)}
+.fc-head{display:flex;align-items:center;gap:8px}
+.fc-art{width:44px;height:44px;object-fit:contain;filter:drop-shadow(0 3px 6px #000);flex:0 0 auto}
+.fc-tt{flex:1;min-width:0}
+.fc-name{font-family:var(--serif);font-weight:700;font-size:13.5px;color:#f0e4ff}
+.fc-desc{font-size:9.5px;color:var(--muted);line-height:1.32;margin-top:1px}
+.fc-badge{font-size:9px;padding:2px 6px;border-radius:10px;border:1px solid rgba(201,162,39,.25);color:var(--dim);white-space:nowrap;flex:0 0 auto}
+.fc-badge.on{color:#e8d8ff;border-color:rgba(190,150,255,.6);background:rgba(120,80,200,.25)}
+.fc-mats{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:6px 0 5px}
+.fc-mat{display:flex;align-items:center;gap:5px;padding:3px 6px;border-radius:7px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.05);min-width:0}
+.fc-mat.have{border-color:rgba(159,224,138,.35);background:rgba(60,110,50,.14)}
+.fc-mat img{width:22px;height:22px;object-fit:contain;flex:0 0 auto}
+.fc-mn{font-size:10px;color:#e0d2b6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fc-ms{font-size:8.5px;color:var(--dim);white-space:nowrap}
+.fc-chk{margin-left:auto;color:#9fe08a;font-size:10.5px}
+.fc-foot{display:flex;align-items:center;gap:7px;font-size:9.5px;color:var(--muted)}
+.fc-cost{color:var(--gold);font-variant-numeric:tabular-nums;white-space:nowrap}
+.fc-cost em{color:#e0604a;font-style:normal;font-size:8.5px}
+.fc-state{flex:1;color:var(--dim);min-width:0}
+.fc-foot .btn.fuse{padding:5px 12px;font-size:11.5px;flex:0 0 auto}
+@media (max-width:400px){ .fc-mats{grid-template-columns:1fr} .fusion-card{padding:6px 7px} .fc-art{width:38px;height:38px} }
+
 </style>
 </head>
 <body>
@@ -803,6 +867,7 @@ b,strong{font-weight:700}
           <img id="biArt" alt="">
           <div class="bi-info"><div class="bi-name" id="biName"></div><div class="bi-tip" id="biTip"></div></div>
         </div>
+        <div class="wave-card" id="waveCard"></div>
         <canvas id="board"></canvas>
         <div class="wave-chip" id="waveChip"></div>
         <div class="board-info" id="boardInfo"></div>
@@ -850,6 +915,7 @@ b,strong{font-weight:700}
         <button class="icon-btn sm" id="tsClose">✕</button>
       </div>
       <div class="ts-stats" id="tsStats"></div>
+      <div class="ts-combat" id="tsCombat"></div>
       <div class="ts-buffs" id="tsBuffs"></div>
       <div class="ts-actions" id="tsActions"></div>
     </div>
@@ -1479,7 +1545,11 @@ BA.ENGINE = (() => {
       this.spawnQ = []; this.waveT = 0; this.battleT = 0;
       this.kills = 0; this.totalKills = 0; this.leaks = 0; this.actLeaks = 0;
       this.waveLeaks = 0; this.waveKills = 0;
+      this.waveDmg = 0; this.waveDpsPeak = 0;
+      for (const t of this.towers) { t.waveDealt0 = t.dealt; t.waveKills0 = t.kills; t.dps = 0; t.dpsAcc = 0; }
       this.goldEarned = 0; this.goldSpent = 0;
+      this.runBattleT = 0; this.dpsT = 0; this.waveDmg = 0; this.waveDpsPeak = 0;
+      this.lastWaveReport = null; this.waveReports = [];
       this.notes = [];                     // UI 알림 큐
       this.log = [];
       this.stats = { maxPath: 0, towers: 0, splashMax: 0, frostMax: 0, poisonMax: 0, noLeakAct: true };
@@ -2194,6 +2264,8 @@ BA.ENGINE = (() => {
       this.state = 'battle'; this.battleT = 0; this.waveT = 0;
       this.spawnQ = [];
       this.waveLeaks = 0; this.waveKills = 0;
+      this.waveDmg = 0; this.waveDpsPeak = 0;
+      for (const t of this.towers) { t.waveDealt0 = t.dealt; t.waveKills0 = t.kills; t.dps = 0; t.dpsAcc = 0; }
       this.curseT = 0; this.auras = [];
       const comp = this.waveComp();
       comp.forEach(g => {
@@ -2284,7 +2356,18 @@ BA.ENGINE = (() => {
 
     _step(dt) {
       if (this.state !== 'battle') return;
-      this.battleT += dt; this.waveT += dt;
+      this.battleT += dt; this.waveT += dt; this.runBattleT += dt;
+      // 탑별 실시간 DPS (0.25초 창 · 지수 평활) 및 가동 시간
+      for (const t of this.towers) t.aliveT = (t.aliveT || 0) + dt;
+      this.dpsT += dt;
+      if (this.dpsT >= 0.25) {
+        for (const t of this.towers) {
+          const inst = (t.dpsAcc || 0) / this.dpsT;
+          t.dps = t.dps ? t.dps * 0.45 + inst * 0.55 : inst;
+          t.dpsAcc = 0;
+        }
+        this.dpsT = 0;
+      }
 
       // 스폰
       while (this.spawnQ.length && this.spawnQ[0].t <= this.battleT) {
@@ -2823,7 +2906,7 @@ BA.ENGINE = (() => {
       if (o.src && this.relics.includes('relic_boss') && (e.def.boss || e.def.elite) && !o.dot) dmg *= 1.25 + (this.setOn('hunter', 3) ? 0.10 : 0);
       e.hp -= dmg;
       e.hurtT = 0.12;
-      if (o.src) o.src.dealt += dmg;
+      if (o.src) { o.src.dealt += dmg; o.src.dpsAcc = (o.src.dpsAcc || 0) + dmg; this.waveDmg += dmg; }
       // 얼음 틈에 인접한 탑: 적중 시 감속
       if (o.src && o.src.slowOnHit && !o.dot && e.hp > 0) this.slow(e, o.src.slowOnHit, 1.0);
       if (dmg >= 1 && !o.silent) {
@@ -2919,6 +3002,7 @@ BA.ENGINE = (() => {
 
       this.state = 'cleared';
       this.stopShake();
+      this._waveReport();
       this.notes.push({ type: 'waveclear', bonus, leaks: this.waveLeaks });
       if (wasBoss && this.endless) {
         // 무한 침공의 보스는 막을 끝내지 않는다 — 다음 웨이브로
@@ -2933,6 +3017,49 @@ BA.ENGINE = (() => {
         this.nextWave();
       }
     }
+
+    /* 웨이브 결산: 탑별 이번 웨이브 피해·처치·DPS */
+    _waveReport() {
+      const list = this.towers.map(t => ({
+        uid: t.uid, defId: t.defId, name: D.TOWERS[t.defId].name,
+        dealt: Math.max(0, t.dealt - (t.waveDealt0 || 0)),
+        kills: Math.max(0, t.kills - (t.waveKills0 || 0)),
+        dps: t.dps || 0, legend: !!t.legend,
+      })).filter(x => x.dealt > 0.5).sort((a, b) => b.dealt - a.dealt);
+      const rep = {
+        act: this.act, wave: this.wave, leaks: this.waveLeaks, kills: this.waveKills,
+        dmg: Math.round(this.waveDmg), time: this.battleT,
+        top: list.slice(0, 3), total: list.length,
+      };
+      this.lastWaveReport = rep;
+      this.waveReports.push(rep);
+      if (this.waveReports.length > 40) this.waveReports.shift();
+      this.notes.push({ type: 'wavereport', report: rep });
+    }
+
+    /* 융합 도우미: 전설 3종의 재료 확보·인접·골드 상태 */
+    fusionPlan() {
+      const out = [];
+      for (const f of D.FUSIONS) {
+        const defs = { a: D.TOWERS[f.a], b: D.TOWERS[f.b], r: D.TOWERS[f.result] };
+        const part = id => {
+          const own = this.towers.filter(t => t.defId === id && !t.legend);
+          const lv3 = own.filter(t => t.lv >= 3);
+          const near = own.filter(t => t.lv < 3).length;
+          return { id, name: D.TOWERS[id].name, art: D.TOWERS[id].art, n: lv3.length, rest: near, need: 1 };
+        };
+        const pairs = [];
+        for (const t of this.towers) for (const o of this.fusionOptions(t)) {
+          if (o.f.id === f.id && t.uid < o.other.uid) pairs.push({ a: t, b: o.other });
+        }
+        out.push({
+          id: f.id, cost: f.cost, result: { id: f.result, name: defs.r.name, art: defs.r.art, desc: defs.r.note || defs.r.desc },
+          a: part(f.a), b: part(f.b), pairs, ready: pairs.length > 0, afford: this.gold >= f.cost,
+        });
+      }
+      return out;
+    }
+    fusionReadyCount() { return this.fusionPlan().filter(p => p.ready).length; }
 
     nextWave() {
       this.wave++;
@@ -4815,6 +4942,7 @@ BA.UI = (() => {
     startLoop();
   }
 
+  let sheetT = 0;
   function startLoop() {
     if (rafOn) return; rafOn = true;
     lastT = performance.now();
@@ -4827,6 +4955,8 @@ BA.UI = (() => {
         syncHud();
         sideT += dt;
         if (sideT > 0.3) { sideT = 0; syncSide(); }
+        sheetT += dt;
+        if (sheetT > 0.22) { sheetT = 0; syncSheetCombat(); }
       }
       requestAnimationFrame(step);
     };
@@ -5011,7 +5141,8 @@ BA.UI = (() => {
         <span class="bi">유물 <b>${relics}</b></span>`
         + (game.legendCount && game.legendCount() ? `<span class="bi">전설 <b>${game.legendCount()}</b></span>` : '')
         + ((game.setStates && game.setStates().filter(x => x.on2).length) ? `<span class="bi">세트 <b>${game.setStates().filter(x => x.on2).length}</b></span>` : '')
-        + ((game.syn && game.syn.onN) ? `<span class="bi">편성 <b>${game.syn.onN}</b></span>` : '');
+        + ((game.syn && game.syn.onN) ? `<span class="bi">편성 <b>${game.syn.onN}</b></span>` : '')
+        + (game.fusionReadyCount && game.fusionReadyCount() ? `<span class="bi fuse-hot">융합 <b>${game.fusionReadyCount()}</b></span>` : '');
     }
     const rel = $('#sideRelics');
     rel.innerHTML = '';
@@ -5052,6 +5183,15 @@ BA.UI = (() => {
     if (id === 'road') return { id: 'road', kind: 'road', name: '길 타일', role: '경로', desc: '침공로 끝을 한 칸 늘린다. 길이 길수록 적이 오래 머문다.', art: null };
     const d = D.TOWERS[id];
     return { id, kind: d.kind, name: d.name, role: d.role, desc: d.desc, art: d.art };
+  }
+
+  function fusionTagFor(id) {
+    if (!id || !game) return '';
+    const f = D.FUSIONS.find(x => x.a === id || x.b === id);
+    if (!f) return '';
+    const r = D.TOWERS[f.result];
+    const n = game.towers.filter(t => t.defId === id && t.lv >= 3 && !t.legend).length;
+    return `<span class="fusion-tag${n ? ' hot' : ''}" title="${r.name} 재료${n ? ' · 3단 ' + n + '기' : ''}">${n ? '3단 ' + n : '융합'}</span>`;
   }
 
   function renderOffers() {
@@ -5095,7 +5235,7 @@ BA.UI = (() => {
         card.innerHTML = `
           <div class="card-art ${c.art ? '' : 'road'}">${c.art ? `<img src="${assetUrl(c.art)}" alt="">` : ''}</div>
           <div class="card-name">${c.name}</div>
-          <div class="card-meta"><span class="tag">${c.role}</span><span>무료</span></div>
+          <div class="card-meta"><span class="tag">${c.role}</span>${fusionTagFor(o.id)}<span>무료</span></div>
           <div class="card-desc">${c.desc}</div>`;
         card.onclick = () => onPickOffer(i);
         row.appendChild(card);
@@ -5110,6 +5250,8 @@ BA.UI = (() => {
       re.onclick = () => {
         if (game.reroll()) { pendingCard = null; pendingIdx = -1; ui.preview = null; A.upgrade(); renderOffers(); }
       };
+      const fu = fusionBtn();
+      if (fu) actions.appendChild(fu);
       const st = el('button', 'btn start wide', '침공 시작 ▶');
       st.onclick = () => startWave();
       actions.appendChild(sh); actions.appendChild(re); actions.appendChild(st);
@@ -5118,6 +5260,8 @@ BA.UI = (() => {
       const sh = el('button', 'btn slim', '상점');
       sh.title = '골드로 특산품 구매';
       sh.onclick = () => { A.ui(); showShop(); };
+      const fu = fusionBtn();
+      if (fu) actions.appendChild(fu);
       const st = el('button', 'btn start wide', '침공 시작 ▶');
       st.onclick = () => startWave();
       actions.appendChild(sh); actions.appendChild(st);
@@ -5317,6 +5461,8 @@ BA.UI = (() => {
     if (t.slowOnHit > 0.001) buffs.push(`적중 감속 ${Math.round(t.slowOnHit * 100)}%`);
     if (t.disabledT > 0) buffs.push('불타는 중 — 정지');
     if (t.aspdDebuffT > 0) buffs.push('저주 — 공속 -30%');
+    const tc = $('#tsCombat');
+    if (tc) tc.innerHTML = combatHtml(t);
     $('#tsBuffs').innerHTML = buffs.length ? buffs.map(b => `<span class="b">${b}</span>`).join('') : '<span class="b" style="opacity:.5">인접 시너지 없음</span>';
     // 버튼
     const acts = $('#tsActions');
@@ -5441,6 +5587,8 @@ BA.UI = (() => {
         A.gold();
         if (n.leaks === 0) toast('무피해 방어 +2◆');
         renderOffers();
+      } else if (n.type === 'wavereport') {
+        setTimeout(() => showWaveCard(n.report), 260);
       } else if (n.type === 'actclear') {
         setTimeout(() => showRelicChoice(), 350);
       } else if (n.type === 'victory') {
@@ -5491,6 +5639,54 @@ BA.UI = (() => {
     b.classList.remove('show');
     void b.offsetWidth;
     b.classList.add('show');
+  }
+
+  /* 웨이브 결산 카드 — 탑별 피해 순위 */
+  function showWaveCard(rep) {
+    const box = $('#waveCard'); if (!box || !rep) return;
+    const top = rep.top || [];
+    const max = Math.max(1, ...top.map(x => x.dealt));
+    const act = D.ACTS[Math.min(rep.act, D.ACTS.length - 1)];
+    box.innerHTML = `
+      <div class="wc-head"><span class="wc-t">${act.sub}막 ${rep.wave + 1}웨이브 결산</span>
+        <span class="wc-sub">${rep.kills}처치${rep.leaks ? ' · 누수 ' + rep.leaks : ' · 무피해'}${rep.time ? ' · ' + rep.time.toFixed(1) + '초' : ''}</span></div>
+      <div class="wc-total">총 피해 <b>${rep.dmg.toLocaleString()}</b>${rep.total > top.length ? ` <span class="wc-more">· 탑 ${rep.total}기 기록</span>` : ''}</div>
+      ${top.length ? `<div class="wc-rows">` + top.map((x, i) => {
+        const td = D.TOWERS[x.defId];
+        return `<div class="wc-row"><span class="wc-rank">${i + 1}</span><img src="${assetUrl(td.art)}" alt="">
+          <span class="wc-bar"><i style="width:${Math.round(x.dealt / max * 100)}%"></i></span>
+          <b>${Math.round(x.dealt).toLocaleString()}</b></div>`;
+      }).join('') + `</div>` : '<div class="wc-none">탑이 아직 피해를 주지 못했다</div>'}`;
+    box.classList.remove('show'); void box.offsetWidth; box.classList.add('show');
+    clearTimeout(showWaveCard._t);
+    showWaveCard._t = setTimeout(() => box.classList.remove('show'), 3100);
+    box.onclick = () => { clearTimeout(showWaveCard._t); box.classList.remove('show'); };
+  }
+
+  /* 탑 시트의 전투 기록 — 실시간 갱신 */
+  function combatHtml(t) {
+    const aliveT = Math.max(0.1, t.aliveT || 0);
+    const avg = t.dealt / aliveT;
+    const live = t.dps || 0;
+    const waveD = Math.max(0, t.dealt - (t.waveDealt0 || 0));
+    const waveK = Math.max(0, t.kills - (t.waveKills0 || 0));
+    const running = game && game.state === 'battle' && !game.paused;
+    return `<div class="tc-head">전투 기록<span class="tc-live${running ? ' on' : ''}">● ${running ? '실시간' : '정지'}</span></div>
+      <div class="tc-grid">
+        <div><div class="k">누적 피해</div><div class="v">${Math.round(t.dealt).toLocaleString()}</div></div>
+        <div><div class="k">처치</div><div class="v">${t.kills}</div></div>
+        <div><div class="k">현재 DPS</div><div class="v${live > 0 ? ' hot' : ''}">${Math.round(live)}</div></div>
+        <div><div class="k">평균 DPS</div><div class="v">${Math.round(avg)}</div></div>
+      </div>
+      <div class="tc-wave">이번 웨이브 <b>${Math.round(waveD).toLocaleString()}</b> 피해 · <b>${waveK}</b> 처치</div>`;
+  }
+  function syncSheetCombat() {
+    if (!game || !ui.selTower) return;
+    const box = $('#tsCombat');
+    const sheet = $('#towerSheet');
+    if (!box || !sheet || !sheet.classList.contains('open')) return;
+    if (!game.towers.includes(ui.selTower)) return;
+    box.innerHTML = combatHtml(ui.selTower);
   }
 
   function showBossIntro(d, sub) {
@@ -5567,6 +5763,57 @@ BA.UI = (() => {
   /* ============================================================
      상점
      ============================================================ */
+  function fusionBtn() {
+    if (!game || !game.fusionPlan) return null;
+    const plan = game.fusionPlan();
+    const any = plan.some(p => p.a.n || p.b.n || p.a.rest || p.b.rest);
+    if (!any) return null;
+    const ready = plan.filter(p => p.ready).length;
+    const b = el('button', 'btn slim' + (ready ? ' fuse-hot' : ''), ready ? `융합 ${ready}` : '융합');
+    b.title = '융합 도우미 — 전설 탑 재료와 인접 상태';
+    b.onclick = () => { A.ui(); showFusionHelp(); };
+    return b;
+  }
+
+  function showFusionHelp() {
+    if (!game || !game.fusionPlan) return;
+    const plan = game.fusionPlan();
+    const m = openModal(`<h2>융합 도우미</h2>
+      <div class="sub">3단 탑 두 기를 인접하게 세우고 골드를 내면 전설로 승급한다. · 보유 <b style="color:var(--gold)">${game.gold}◆</b></div>
+      <div class="fusion-list" id="fusionList"></div>
+      <div class="close-row"><button class="btn" id="fusionClose">닫기</button></div>`, 'fusion-modal');
+    const list = m.querySelector('#fusionList');
+    plan.forEach(p => {
+      const card = el('div', 'fusion-card' + (p.ready ? ' ready' : ''));
+      const mat = x => `<div class="fc-mat${x.n ? ' have' : ''}"><img src="${assetUrl(x.art)}" alt="">
+        <div><div class="fc-mn">${x.name}</div><div class="fc-ms">${x.n ? '3단 ' + x.n + '기' : '3단 없음'}${x.rest ? ' · 강화 중 ' + x.rest : ''}</div></div>
+        <span class="fc-chk">${x.n ? '✓' : ''}</span></div>`;
+      card.innerHTML = `
+        <div class="fc-head"><img class="fc-art" src="${assetUrl(p.result.art)}" alt="">
+          <div class="fc-tt"><div class="fc-name">${p.result.name}</div>
+          <div class="fc-desc">${p.result.desc || ''}</div></div>
+          <span class="fc-badge${p.ready ? ' on' : ''}">${p.ready ? '융합 가능' : '준비 중'}</span></div>
+        <div class="fc-mats">${mat(p.a)}${mat(p.b)}</div>
+        <div class="fc-foot"><span class="fc-cost">${p.cost}◆${p.afford ? '' : ' <em>골드 부족</em>'}</span>
+          <span class="fc-state">${p.ready ? '인접 배치 완료' : (p.a.n && p.b.n) ? '두 탑을 인접시키면 가능' : '재료를 3단까지 강화'}</span>
+          ${p.ready ? `<button class="btn fuse" data-fuse="${p.id}">융합</button>` : ''}</div>`;
+      list.appendChild(card);
+    });
+    list.querySelectorAll('[data-fuse]').forEach(b => {
+      b.onclick = () => {
+        const p = plan.find(x => x.id === b.dataset.fuse);
+        const pair = p && p.pairs[0];
+        if (!pair) { toast('융합할 짝이 없다'); return; }
+        if (game.fuse(pair.a, pair.b, D.FUSIONS.find(f => f.id === p.id))) {
+          A.fuse(); unlockCodex('tower', p.result.id);
+          closeModal(); renderHud(true); syncSide(); R.invalidate(); renderOffers();
+          toast(`전설 탑 — ${p.result.name}`, 'ach');
+        } else toast('골드가 부족하다');
+      };
+    });
+    m.querySelector('#fusionClose').onclick = closeModal;
+  }
+
   function showShop() {
     if (!game || game.state !== 'draft') { toast('배치 단계에서만 상점을 연다'); return; }
     const items = game.shopItems();
@@ -5585,7 +5832,7 @@ BA.UI = (() => {
       b.innerHTML = `<div class="si-art">${c.art ? `<img src="${assetUrl(c.art)}" alt="">` : ''}</div>
         <div class="si-name">${c.name}</div>
         <div class="si-role">${c.role || ''}</div>
-        <div class="si-price">${it.sold ? '판매됨' : it.price + '◆'}</div>`;
+        <div class="si-price">${it.sold ? '판매됨' : it.price + '◆'}</div>${fusionTagFor(it.id, 'si')}`;
       if (!it.sold) {
         b.disabled = game.gold < it.price;
         b.onclick = () => {
@@ -6024,7 +6271,7 @@ BA.UI = (() => {
   function showSettings() {
     const endBest = (meta.endless && meta.endless.best) || 0;
     const dailyToday = (meta.daily && meta.daily.key === dailyInfo().key) ? meta.daily.best : 0;
-    const m = openModal(`<h2>설정</h2><div class="sub">성채의 설계자 · v4.4.1</div>
+    const m = openModal(`<h2>설정</h2><div class="sub">성채의 설계자 · v4.5.0</div>
       <div class="set-stats">
         <div><div class="lbl">런</div><div class="v">${meta.runs || 0}</div></div>
         <div><div class="lbl">누적 처치</div><div class="v">${(meta.kills || 0).toLocaleString()}</div></div>
@@ -6222,7 +6469,7 @@ BA.UI = (() => {
 
   document.addEventListener('DOMContentLoaded', boot);
   function refresh() { renderOffers(); renderHud(true); syncSide(); }
-  return { boot, get game() { return game; }, get debugUi() { return ui; }, refresh, startGame, showCodex, showAch, showHelp };
+  return { boot, get game() { return game; }, get debugUi() { return ui; }, refresh, startGame, showCodex, showAch, showHelp, openSheet, showFusionHelp };
 })();
 
 </script>
