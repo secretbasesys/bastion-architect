@@ -774,6 +774,24 @@ b,strong{font-weight:700}
 .fc-foot .btn.fuse{padding:5px 12px;font-size:11.5px;flex:0 0 auto}
 @media (max-width:400px){ .fc-mats{grid-template-columns:1fr} .fusion-card{padding:6px 7px} .fc-art{width:38px;height:38px} }
 
+/* ===== v4.7 성채 액티브 스킬 버튼 ===== */
+.btn.skill{flex:0 0 auto;display:flex;align-items:center;gap:4px;padding:10px 10px;font-size:12.5px;
+  background:linear-gradient(180deg,rgba(92,66,22,.92),rgba(38,26,10,.92));
+  border-color:rgba(232,198,106,.45);color:#ffe6a8}
+.btn.skill .sk-ic{font-size:13px;line-height:1;filter:drop-shadow(0 0 6px rgba(255,200,90,.55))}
+.btn.skill .sk-tx{font-weight:700;letter-spacing:.02em}
+.btn.skill .sk-cd{font-size:11px;color:#d8bc84;font-variant-numeric:tabular-nums;background:rgba(0,0,0,.4);padding:1px 5px;border-radius:7px;margin-left:1px}
+.btn.skill.cool{opacity:.7;filter:saturate(.55)}
+.btn.skill.ready{animation:skillReady 2.2s ease-in-out infinite}
+@keyframes skillReady{
+  0%,100%{box-shadow:0 0 0 1px rgba(255,230,168,.22),0 0 10px rgba(255,200,90,.18)}
+  50%{box-shadow:0 0 0 1px rgba(255,230,168,.55),0 0 20px rgba(255,200,90,.42)}
+}
+@media (max-width:380px){
+  .btn.skill{padding:9px 7px;font-size:11.5px;gap:3px}
+  .btn.skill .sk-ic{font-size:12px}
+}
+
 </style>
 </head>
 <body>
@@ -1507,8 +1525,18 @@ BA.DATA = (() => {
     { id: 'architect3', name: '세 얼굴의 설계자', desc: '3페이즈 최종 보스를 처치했다.' },
   ];
 
+  /* ---------- 성채 액티브 스킬 (전투 중 쿨타임 버튼) ---------- */
+  const CASTLE_SKILLS = [
+    {
+      id: 'judgment', name: '성벽의 심판', short: '심판', icon: '🔔',
+      cd: 40, key: 'Q',
+      desc: '성채의 종을 울린다. 전장의 모든 적이 피해를 받고 1.2칸 밀려나며 2.5초 느려진다. 보스는 피해 절반·넉백 없음.',
+      dmgPct: 0.12, dmgFlat: 40, knock: 1.2, slow: 0.5, slowDur: 2.5,
+    },
+  ];
+
   return { COLS, ROWS, KEEP, START_GOLD, TOWERS, DECK, ENEMIES, WAVES, ACTS, AWAKEN, AWAKEN_FX, TERRAIN, ACT_TERRAIN, SHOP_POOL, CONTRACTS,
-           WAVE_HP, ACT_HP, WAVE_SPD, RELICS, RELIC_SETS, ACHIEVEMENTS, FUSIONS };
+           WAVE_HP, ACT_HP, WAVE_SPD, RELICS, RELIC_SETS, ACHIEVEMENTS, FUSIONS, CASTLE_SKILLS };
 })();
 
 </script>
@@ -1578,6 +1606,7 @@ BA.ENGINE = (() => {
       this.goldEarned = 0; this.goldSpent = 0;
       this.runBattleT = 0; this.dpsT = 0; this.waveDmg = 0; this.waveDpsPeak = 0;
       this.lastWaveReport = null; this.waveReports = [];
+      this.skillCd = 0; this.skillUses = 0;
       this.notes = [];                     // UI 알림 큐
       this.log = [];
       this.stats = { maxPath: 0, towers: 0, splashMax: 0, frostMax: 0, poisonMax: 0, noLeakAct: true };
@@ -2290,6 +2319,36 @@ BA.ENGINE = (() => {
       return { act: this.act, wave: this.wave, comp, byId, hp: this.waveHP(), boss: !!comp.find(g => D.ENEMIES[g.id].boss) };
     }
 
+    castleSkill() { return D.CASTLE_SKILLS[0]; }
+
+    castSkill() {
+      const sk = this.castleSkill();
+      if (this.state !== 'battle') { this.note('전투 중에만 쓸 수 있다'); return false; }
+      if (this.skillCd > 0) { this.note(`아직 준비되지 않았다 — ${Math.ceil(this.skillCd)}초`); return false; }
+      this.skillCd = sk.cd; this.skillUses++;
+      const kx = KEEP.x + KEEP.w / 2, ky = KEEP.y + KEEP.h / 2;
+      let hit = 0;
+      for (const e of this.enemies) {
+        if (e.dead) continue;
+        const q = this.posAt(e.d);
+        const boss = !!e.def.boss;
+        const amount = e.maxHp * sk.dmgPct + sk.dmgFlat;
+        this._damage(e, boss ? amount * 0.5 : amount, { element: 'holy', pierceArmor: 1, src: null });
+        if (!boss && !e.dead) {
+          const before = e.d;
+          e.d = Math.max(0, e.d - sk.knock);
+          if (e.d !== before) this.fxText(Math.floor(this.posAt(e.d).x), Math.floor(this.posAt(e.d).y) - 1, '밀림', 'frost');
+        }
+        if (!e.dead) this.slow(e, sk.slow, sk.slowDur);
+        this.fxPush({ type: 'ring', x: q.x, y: q.y, color: '#ffe6a8', t: 0, life: 0.5, r: 0.9 });
+        hit++;
+      }
+      this.fxPush({ type: 'shock', x: kx, y: ky, t: 0, life: 0.95 });
+      this.shake(3.4);
+      this.notes.push({ type: 'skill', name: sk.name, hit });
+      return true;
+    }
+
     startWave() {
       if (this.state !== 'draft') return false;
       this.state = 'battle'; this.battleT = 0; this.waveT = 0;
@@ -2390,6 +2449,7 @@ BA.ENGINE = (() => {
       this.battleT += dt; this.waveT += dt; this.runBattleT += dt;
       // 탑별 실시간 DPS (0.25초 창 · 지수 평활) 및 가동 시간
       for (const t of this.towers) t.aliveT = (t.aliveT || 0) + dt;
+      if (this.skillCd > 0) this.skillCd = Math.max(0, this.skillCd - dt);
       this.dpsT += dt;
       if (this.dpsT >= 0.25) {
         for (const t of this.towers) {
@@ -3340,6 +3400,7 @@ BA.AUDIO = (() => {
     awaken() { [523, 784, 1046, 1318].forEach((f, i) => setTimeout(() => tone(f, .42, 'triangle', .075), i * 90)); noise(.5, .05, 5200, 'highpass'); },
     phase() { tone(58, 1.2, 'sawtooth', .14, 44); noise(.9, .18, 220); setTimeout(() => tone(146, .8, 'square', .05, 110), 120); },
     shop() { tone(1046, .07, 'sine', .05, 1318); setTimeout(() => tone(1318, .1, 'sine', .04, 1568), 70); },
+    skill() { tone(131, .8, 'sine', .12, 98); setTimeout(() => tone(196, .7, 'sine', .09, 147), 60); noise(.5, .12, 400); },
     fuse() { [392, 523, 659, 880, 1174].forEach((f, i) => setTimeout(() => tone(f, .5, 'triangle', .08), i * 80)); noise(.6, .06, 4200, 'highpass'); },
     ui() { if (!gate('ui', 40)) return; tone(700, .03, 'triangle', .03, 900); },
   };
@@ -4795,6 +4856,30 @@ BA.RENDER = (() => {
           ctx.restore();
           break;
         }
+        case 'shock': {
+          const x = px(f.x), y = py(f.y);
+          ctx.save();
+          const a = Math.max(0, 1 - k);
+          ctx.globalAlpha = a * 0.16;
+          ctx.fillStyle = '#ffe6a8'; ctx.fillRect(0, 0, W, H);
+          ctx.globalAlpha = a;
+          for (let i = 0; i < 3; i++) {
+            const kk = Math.max(0, k - i * 0.12);
+            const R = cs * (0.5 + kk * 8.2);
+            ctx.strokeStyle = i === 0 ? 'rgba(255,240,190,.95)' : i === 1 ? 'rgba(232,198,106,.7)' : 'rgba(200,150,60,.45)';
+            ctx.lineWidth = Math.max(0.6, (2.6 - i * 0.7) * (1 - kk));
+            ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.stroke();
+          }
+          // 성채에서 솟는 빛기둥
+          ctx.globalAlpha = a * 0.5;
+          const lg = ctx.createLinearGradient(x, y - cs * 3.2, x, y);
+          lg.addColorStop(0, 'rgba(255,240,190,0)');
+          lg.addColorStop(1, 'rgba(255,230,160,.55)');
+          ctx.fillStyle = lg;
+          ctx.fillRect(x - cs * 0.34, y - cs * 3.2, cs * 0.68, cs * 3.2);
+          ctx.restore();
+          break;
+        }
         case 'phase3': {
           const x = px(f.x), y = py(f.y);
           ctx.save();
@@ -5000,7 +5085,7 @@ BA.UI = (() => {
         sideT += dt;
         if (sideT > 0.3) { sideT = 0; syncSide(); }
         sheetT += dt;
-        if (sheetT > 0.22) { sheetT = 0; syncSheetCombat(); }
+        if (sheetT > 0.22) { sheetT = 0; syncSheetCombat(); syncSkillBtn(); }
       }
       requestAnimationFrame(step);
     };
@@ -5229,6 +5314,20 @@ BA.UI = (() => {
     return { id, kind: d.kind, name: d.name, role: d.role, desc: d.desc, art: d.art };
   }
 
+  function syncSkillBtn() {
+    const b = document.getElementById('skillBtn');
+    if (!b || !game || !game.castleSkill) return;
+    const sk = game.castleSkill();
+    const cd = Math.ceil(game.skillCd || 0);
+    b.classList.toggle('ready', cd <= 0);
+    b.classList.toggle('cool', cd > 0);
+    b.disabled = cd > 0;
+    b.innerHTML = cd > 0
+      ? `<span class="sk-ic">${sk.icon}</span><span class="sk-tx">${sk.short}</span><b class="sk-cd">${cd}</b>`
+      : `<span class="sk-ic">${sk.icon}</span><span class="sk-tx">${sk.short}</span>`;
+    b.title = `${sk.name} — ${sk.desc} (${sk.cd}초 · ${sk.key} 키)`;
+  }
+
   function fusionTagFor(id) {
     if (!id || !game) return '';
     const f = D.FUSIONS.find(x => x.a === id || x.b === id);
@@ -5253,6 +5352,19 @@ BA.UI = (() => {
       hint.innerHTML = `침공 중 · 남은 적 <b>${left}</b> — 탑을 눌러 강화하거나 판매할 수 있다.`;
       const b = el('button', 'btn slim', '일시정지');
       b.onclick = () => { game.paused = !game.paused; b.textContent = game.paused ? '계속' : '일시정지'; A.ui(); };
+      // 성채 액티브 스킬 (쿨타임)
+      const sk = game.castleSkill ? game.castleSkill() : null;
+      if (sk) {
+        const sb = el('button', 'btn skill' + (game.skillCd <= 0 ? ' ready' : ''), '');
+        sb.id = 'skillBtn';
+        sb.onclick = () => {
+          A.ui();
+          if (game.castSkill()) { A.skill(); renderOffers(); }
+          else renderOffers();
+        };
+        actions.appendChild(sb);
+        syncSkillBtn();
+      }
       // 속도 버튼 복제
       const sp = el('div', 'speed-box');
       [1, 2, 4].forEach(s => {
@@ -5670,6 +5782,9 @@ BA.UI = (() => {
       } else if (n.type === 'set') {
         toast(`${n.name} ${n.tier}/3 — ${n.bonus}`, 'ach');
         A.upgrade();
+      } else if (n.type === 'skill') {
+        banner(n.name, '성채의 종이 울린다');
+        toast(`${n.name} — 적 ${n.hit}기 타격`, 'ach');
       } else if (n.type === 'fuseReady') {
         toast(`융합 가능 — ${n.name}`, 'ach');
         A.upgrade();
@@ -6315,7 +6430,7 @@ BA.UI = (() => {
   function showSettings() {
     const endBest = (meta.endless && meta.endless.best) || 0;
     const dailyToday = (meta.daily && meta.daily.key === dailyInfo().key) ? meta.daily.best : 0;
-    const m = openModal(`<h2>설정</h2><div class="sub">성채의 설계자 · v4.6.0</div>
+    const m = openModal(`<h2>설정</h2><div class="sub">성채의 설계자 · v4.7.0</div>
       <div class="set-stats">
         <div><div class="lbl">런</div><div class="v">${meta.runs || 0}</div></div>
         <div><div class="lbl">누적 처치</div><div class="v">${(meta.kills || 0).toLocaleString()}</div></div>
@@ -6358,7 +6473,8 @@ BA.UI = (() => {
         <div class="help-step"><span class="n">3</span><div><b>미리보기를 읽는다.</b> 칸을 탭하면 새 경로·사거리 원·인접 시너지 ★가 즉시 보인다. 한 번 더 탭하면 확정.</div></div>
         <div class="help-step"><span class="n">4</span><div><b>골드로 강화한다.</b> 탑을 눌러 3단까지 강화하고 각성한다. 배치 단계의 <b>상점</b>에서 특산품을 사거나 유물을 새로고침한다.</div></div>
         <div class="help-step"><span class="n">5</span><div><b>3단 탑 둘을 융합한다.</b> 정해진 두 탑을 나란히 3단까지 올린 뒤 탑을 누르면 <b>전설</b>로 승급한다 — 용린 포대·폭풍우 성소·심판의 성광·화산의 심장·역병 사냥꾼.</div></div>
-        <div class="help-step"><span class="n">6</span><div><b>다섯 막을 버틴다.</b> 8웨이브마다 보스, 마지막은 <b>세 번 변하는 설계자</b>. 막을 끝내면 유물 하나 — 세트 2/3개로 추가 효과. 성채 체력이 0이면 끝.</div></div>
+        <div class="help-step"><span class="n">6</span><div><b>성채의 종을 쓴다.</b> 전투 중 독의 <b>🔔 심판</b>(또는 Q 키)이 40초마다 충전된다. 모든 적에게 피해·넉백·감속 — 보스는 피해 절반, 넉백 없음. 새는 적이 몰릴 때 눌러라.</div></div>
+        <div class="help-step"><span class="n">7</span><div><b>다섯 막을 버틴다.</b> 8웨이브마다 보스, 마지막은 <b>세 번 변하는 설계자</b>. 막을 끝내면 유물 하나 — 세트 2/3개로 추가 효과. 성채 체력이 0이면 끝.</div></div>
       </div>
       <div class="close-row"><button class="btn" id="hclose">알겠다</button></div>`);
     $('#hclose').onclick = closeModal;
@@ -6371,7 +6487,8 @@ BA.UI = (() => {
         <div class="help-step"><span class="n">1</span><div><b>카드를 골라 땅에 놓는다.</b> 매 웨이브 사이 3장 중 1장을 무료로 배치한다.</div></div>
         <div class="help-step"><span class="n">2</span><div><b>길은 침공로 끝에서만 자란다.</b> 길이 길수록 적이 오래 맞는다. 칸을 탭하면 새 경로가 미리 보인다.</div></div>
         <div class="help-step"><span class="n">3</span><div><b>골드로 탑을 키운다.</b> 탑을 눌러 3단 강화, 그다음 각성. 성채 체력 0이면 끝.</div></div>
-        <div class="help-step"><span class="n">4</span><div><b>상점·편성·융합.</b> 상점에서 특산품을 사고, 같은 계열 탑을 모으면 <b>시너지</b>가 켜진다. 3단 탑 둘을 붙이면 보랏빛 <b>융</b> 표식이 뜬다 — 탑을 눌러 전설로 융합하라.</div></div>
+        <div class="help-step"><span class="n">4</span><div><b>전투 중 🔔 심판.</b> 40초 쿨타임의 성채 스킬 — 모든 적을 밀어낸다.</div></div>
+        <div class="help-step"><span class="n">5</span><div><b>상점·편성·융합.</b> 상점에서 특산품을 사고, 같은 계열 탑을 모으면 <b>시너지</b>가 켜진다. 3단 탑 둘을 붙이면 보랏빛 <b>융</b> 표식이 뜬다 — 탑을 눌러 전설로 융합하라.</div></div>
       </div>
       <div class="close-row"><button class="btn primary" id="frGo">성벽을 세우자</button></div>`);
     m.querySelector('#frGo').onclick = closeModal;
@@ -6491,6 +6608,9 @@ BA.UI = (() => {
       if (!game) return;
       if (e.key === 'Escape') { closeModal(); closeSheet(); if (pendingCard) cancelPlace(); }
       if (e.key === ' ' && game.state === 'draft') { e.preventDefault(); startWave(); }
+      if ((e.key === 'q' || e.key === 'Q') && game.state === 'battle') {
+        if (game.castSkill()) { A.skill(); renderOffers(); }
+      }
       if (['1', '2', '3', '4'].includes(e.key) && game.state === 'draft' && !game.offerUsed) {
         const i = +e.key - 1;
         if (i < game.offers.length) onPickOffer(i);
