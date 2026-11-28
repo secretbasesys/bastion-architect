@@ -680,6 +680,28 @@ b,strong{font-weight:700}
 .con-best{margin:2px 0 4px;font-size:11px;color:var(--dim);min-height:15px}
 .con-best b{color:#e0c8ff}
 
+/* 유물 세트 */
+.side-sets{display:flex;flex-direction:column;gap:4px}
+.rs-row{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11.5px;color:var(--dim);
+  padding:3px 5px;border-radius:5px;border:1px solid transparent}
+.rs-row.on2{color:#c8b8ff;background:rgba(140,100,220,.12);border-color:rgba(160,120,240,.35)}
+.rs-row.on3{color:#ffe6b0;background:linear-gradient(90deg,rgba(201,162,39,.16),rgba(140,100,220,.16));
+  border-color:rgba(232,198,106,.55);box-shadow:0 0 10px rgba(200,160,255,.14)}
+.rs-row .rs-n{font-variant-numeric:tabular-nums;font-weight:700}
+.rs-row.on2 .rs-n{color:#d8c8ff}
+.rc-set{font-size:10px;color:#a890d8;margin-top:3px;letter-spacing:.01em}
+.modal .relic-card .rc-set{color:#b8a0e8}
+
+/* 기록표 */
+.rec-label{font-size:10px;letter-spacing:.12em;color:var(--brass);margin:6px 0 5px;text-transform:uppercase}
+.rec-row.cur{border-color:rgba(200,184,255,.55);background:rgba(120,90,200,.14)}
+.rec-row .rec-con{flex:1;min-width:0;color:#d6c8ae;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rec-row .rec-seed{min-width:86px;color:var(--muted);font-size:11px}
+.rec-row b{color:#e0c8ff;font-variant-numeric:tabular-nums}
+.rec-row .rec-score{margin-left:auto;color:var(--gold);font-variant-numeric:tabular-nums}
+
+@media (min-width:900px){ .side{overflow-y:auto;max-height:100%;scrollbar-width:thin} }
+
 </style>
 </head>
 <body>
@@ -722,10 +744,12 @@ b,strong{font-weight:700}
         </div>
         <div class="title-row">
           <button class="btn ghost" id="btn-daily">오늘의 도전</button>
+          <button class="btn ghost" id="btn-weekly">주간 도전</button>
           <button class="btn ghost" id="btn-contract">계약</button>
           <button class="btn ghost" id="btn-codex">도감</button>
           <button class="btn ghost" id="btn-ach">업적</button>
           <button class="btn ghost" id="btn-endless">무한 기록</button>
+          <button class="btn ghost" id="btn-records">기록표</button>
           <button class="btn ghost" id="btn-seed">시드</button>
           <button class="btn ghost" id="btn-help">도움말</button>
         </div>
@@ -787,6 +811,10 @@ b,strong{font-weight:700}
         <div class="side-block">
           <h3>시너지</h3>
           <div id="sideSyn" class="side-syn"></div>
+        </div>
+        <div class="side-block">
+          <h3>유물 세트</h3>
+          <div id="sideSets" class="side-sets"></div>
         </div>
         <div class="side-block">
           <h3>유물</h3>
@@ -1271,6 +1299,19 @@ BA.DATA = (() => {
     { id: 'relic_eye', name: '심연의 눈', art: 'relic_eye', desc: '땅에 숨은 적(땅굴꾼)도 탑이 겨냥한다.', fx: { seeStealth: true } },
   ];
 
+
+  /* ---------- 유물 세트 (2/3 조합 보너스) ---------- */
+  const RELIC_SETS = [
+    { id: 'mason', name: '석공의 유산', relics: ['relic_keep', 'relic_interest', 'relic_road'],
+      b2: '성채 최대 체력 +3 · 이자 상한 +1', b3: '웨이브마다 +2골드 · 길 타일 +1골드' },
+    { id: 'hunter', name: '사냥꾼의 도구', relics: ['relic_crit', 'relic_range', 'relic_boss'],
+      b2: '치명타 피해 2.0 → 2.2배', b3: '보스·정예 추가 피해 +10%p' },
+    { id: 'arcane', name: '비전의 성전', relics: ['relic_awaken', 'relic_chain', 'relic_slow'],
+      b2: '각성 비용 -10% 추가', b3: '연쇄 2차 피해 0.72 → 0.88 · 감속 +5%p' },
+    { id: 'hoard', name: '수전노의 금고', relics: ['relic_gold', 'relic_shop', 'relic_card'],
+      b2: '상점 가격 -10% 추가', b3: '웨이브 클리어 보너스 +2' },
+  ];
+
   /* ---------- 심연의 계약 (고난도 계약) ---------- */
   const CONTRACTS = [
     { id: 'hp', name: '굳은 살갗', desc: '적 체력 +25%', score: 1.25 },
@@ -1311,10 +1352,13 @@ BA.DATA = (() => {
     { id: 'daily7', name: '칠일의 서약', desc: '오늘의 도전 7일 연속.' },
     { id: 'fuse1', name: '하나 된 성벽', desc: '탑 둘을 융합해 전설 탑을 세웠다.' },
     { id: 'fuse3', name: '세 전설', desc: '전설 탑 3기를 동시에 세웠다.' },
+    { id: 'set1', name: '맞춰진 유물', desc: '유물 세트를 3피스로 완성했다.' },
+    { id: 'set2', name: '유물의 주인', desc: '두 세트를 동시에 활성화했다.' },
+    { id: 'weekly', name: '주간의 수호자', desc: '주간 도전에서 4막을 완주했다.' },
   ];
 
   return { COLS, ROWS, KEEP, START_GOLD, TOWERS, DECK, ENEMIES, WAVES, ACTS, AWAKEN, AWAKEN_FX, TERRAIN, ACT_TERRAIN, SHOP_POOL, CONTRACTS,
-           WAVE_HP, ACT_HP, WAVE_SPD, RELICS, ACHIEVEMENTS, FUSIONS };
+           WAVE_HP, ACT_HP, WAVE_SPD, RELICS, RELIC_SETS, ACHIEVEMENTS, FUSIONS };
 })();
 
 </script>
@@ -1459,6 +1503,21 @@ BA.ENGINE = (() => {
     }
 
     hasContract(id) { return this.contracts.includes(id); }
+
+    /* ---------- 유물 세트 ---------- */
+    setStates() {
+      const owned = new Set(this.relics);
+      return D.RELIC_SETS.map(st => {
+        const n = st.relics.filter(id => owned.has(id)).length;
+        return { id: st.id, name: st.name, b2: st.b2, b3: st.b3, relics: st.relics, n, on2: n >= 2, on3: n >= 3 };
+      });
+    }
+    setOn(id, tier) {
+      const st = this.setStates().find(x => x.id === id);
+      if (!st) return false;
+      return tier === 3 ? st.on3 : st.on2;
+    }
+    critMul() { return 2 + (this.setOn('hunter', 2) ? 0.2 : 0); }
 
     _applyContracts() {
       if (this.hasContract('keep')) { this.keepMax = 15; this.keepHP = 15; }
@@ -1677,7 +1736,7 @@ BA.ENGINE = (() => {
       if (card.kind === 'road') {
         c.t = 'road';
         this.path.unshift({ x, y });
-        const rg = this.relics.includes('relic_road') ? 3 : 0;
+        const rg = this.relics.includes('relic_road') ? 3 + (this.setOn('mason', 3) ? 1 : 0) : 0;
         if (rg) { this.gold += rg; this.goldEarned += rg; this.fxText(x, y, '+' + rg, 'gold'); }
         this.stats.maxPath = Math.max(this.stats.maxPath, this.path.length);
         this.fxRing(x, y, '#e8c66a');
@@ -1734,7 +1793,7 @@ BA.ENGINE = (() => {
         splash: (d.splash || 0) * (fx.splashMul || 1) * (sy.siege && isSiege ? 1.15 : 1),
         knock: (d.knock || 0) * (1 + (fx.knockAdd || 0)) * (sy.siege && isSiege ? 1.5 : 1),
         chains: (d.chains || 0) + (t.lv >= 2 ? 1 : 0) + (fx.chainsAdd || 0),
-        slow: d.slow ? d.slow + (this.relics.includes('relic_slow') ? 0.15 : 0) + (fx.slowAdd || 0) : 0,
+        slow: d.slow ? d.slow + (this.relics.includes('relic_slow') ? 0.15 : 0) + (fx.slowAdd || 0) + (this.setOn('arcane', 3) ? 0.05 : 0) : 0,
         slowDur: (d.slowDur || 0) * (fx.slowDurMul || 1),
         burn: (d.burn || 0) * (fx.burnMul || 1), burnDur: d.burnDur || 0,
         poison: (d.poison || 0) * (fx.poisonMul || 1), poisonDur: d.poisonDur || 0,
@@ -1753,14 +1812,14 @@ BA.ENGINE = (() => {
       if (t.lv < 3 || t.aw != null) return null;
       const d = D.TOWERS[t.defId];
       if (!D.AWAKEN[t.defId]) return null;
-      const disc = (this.relics.includes('relic_sell') ? 0.85 : 1) * (this.relics.includes('relic_awaken') ? 0.7 : 1);
+      const disc = (this.relics.includes('relic_sell') ? 0.85 : 1) * (this.relics.includes('relic_awaken') ? 0.7 : 1) * (this.setOn('arcane', 2) ? 0.9 : 1);
       return Math.max(6, Math.round(d.cost * 3.2 * disc));
     }
     /* 각성 갈래 전환 */
     reswitchCost(t) {
       if (t.aw == null) return null;
       const d = D.TOWERS[t.defId];
-      const disc = (this.relics.includes('relic_sell') ? 0.85 : 1) * (this.relics.includes('relic_awaken') ? 0.7 : 1);
+      const disc = (this.relics.includes('relic_sell') ? 0.85 : 1) * (this.relics.includes('relic_awaken') ? 0.7 : 1) * (this.setOn('arcane', 2) ? 0.9 : 1);
       return Math.max(7, Math.round(d.cost * 2 * disc));
     }
     reswitch(t, i) {
@@ -2530,7 +2589,7 @@ BA.ENGINE = (() => {
             if (dd < bd) { bd = dd; next = e; }
           }
           cur = this.relNext(next, i);
-          dmg *= (this.relics.includes('relic_chain') ? 0.92 : 0.72);
+          dmg *= this.setOn('arcane', 3) ? 0.88 : (this.relics.includes('relic_chain') ? 0.92 : 0.72);
         }
         const pts = hitList.map(e => { const q = this.posAt(e.d); return { x: q.x, y: q.y }; });
         this.fxPush({ type: 'chain', pts: [{ x: sx, y: sy }, ...pts], t: 0, life: 0.28 });
@@ -2654,7 +2713,7 @@ BA.ENGINE = (() => {
       }
       let dmg = amount;
       // 치명타
-      if (o.crit) dmg *= 2;
+      if (o.crit) dmg *= this.critMul();
       // 방어도
       const pierce = o.pierceArmor || 0;
       const flatPierce = (o.src && o.src.armorPierce) || 0;
@@ -2667,7 +2726,7 @@ BA.ENGINE = (() => {
       // 보스 방패
       if (e.shieldT > 0) dmg *= 0.5;
       // 보스·정예 추가 피해
-      if (o.src && this.relics.includes('relic_boss') && (e.def.boss || e.def.elite) && !o.dot) dmg *= 1.25;
+      if (o.src && this.relics.includes('relic_boss') && (e.def.boss || e.def.elite) && !o.dot) dmg *= 1.25 + (this.setOn('hunter', 3) ? 0.10 : 0);
       e.hp -= dmg;
       e.hurtT = 0.12;
       if (o.src) o.src.dealt += dmg;
@@ -2725,7 +2784,9 @@ BA.ENGINE = (() => {
       let bonus = 3 + Math.floor(this.wave / 2);
       if (this.waveLeaks === 0) bonus += 2;
       if (this.hasContract('gold')) bonus = Math.max(1, bonus - 1);
-      if (this.relics.includes('relic_interest')) bonus += Math.min(4, Math.floor(this.gold * 0.1));
+      if (this.relics.includes('relic_interest')) bonus += Math.min(4 + (this.setOn('mason', 2) ? 1 : 0), Math.floor(this.gold * 0.1));
+      if (this.setOn('mason', 3)) bonus += 2;
+      if (this.setOn('hoard', 3)) bonus += 2;
       // 고대 제단: 웨이브마다 골드
       for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
         const c = this.grid[y][x];
@@ -2824,7 +2885,7 @@ BA.ENGINE = (() => {
         const id = pool.splice(Math.floor(this.rng() * pool.length), 1)[0];
         const d = D.TOWERS[id];
         if (!d) continue;
-        const disc = this.relics.includes('relic_shop') ? 0.75 : 1;
+        const disc = (this.relics.includes('relic_shop') ? 0.75 : 1) * (this.setOn('hoard', 2) ? 0.9 : 1);
         const price = Math.max(4, Math.round(d.cost * (1.6 + this.rng() * 0.8) * disc));
         out.push({ id, price, sold: false });
       }
@@ -2861,6 +2922,24 @@ BA.ENGINE = (() => {
         this.keepHP = Math.min(this.keepMax, this.keepHP + r.fx.keepHP);
       }
       this.notes.push({ type: 'relic', name: r.name });
+      if (!this._setSeen) this._setSeen = new Set();
+      const states = this.setStates();
+      if (this.setOn('mason', 2) && !this._masonKeep) {
+        this._masonKeep = true;
+        this.keepMax += 3; this.keepHP = Math.min(this.keepMax, this.keepHP + 3);
+      }
+      states.forEach(st => {
+        [2, 3].forEach(t => {
+          if ((t === 2 ? st.on2 : st.on3) && !this._setSeen.has(st.id + ':' + t)) {
+            this._setSeen.add(st.id + ':' + t);
+            this.notes.push({ type: 'set', name: st.name, tier: t, bonus: t === 2 ? st.b2 : st.b3 });
+          }
+        });
+      });
+      const on2 = states.filter(x => x.on2).length;
+      const on3 = states.filter(x => x.on3).length;
+      if (on3 >= 1) this.ach('set1');
+      if (on2 >= 2) this.ach('set2');
       this.afterRelic();
     }
 
@@ -4593,6 +4672,8 @@ BA.UI = (() => {
     const extra = [];
     if (meta.daily && meta.daily.key === di.key && meta.daily.best) extra.push(`<span style="color:var(--brass-l)">오늘의 도전 ${meta.daily.best.toLocaleString()}${meta.daily.streak > 1 ? ' · ' + meta.daily.streak + '일 연속' : ''}</span>`);
     if (meta.endless && meta.endless.best) extra.push(`<span style="color:#e0a58a">무한 ${meta.endless.best}W</span>`);
+    const wk = weeklyInfo();
+    if (meta.weekly && meta.weekly.key === wk.key && meta.weekly.best) extra.push(`<span style="color:#c8b8ff">주간 ${meta.weekly.best.toLocaleString()}</span>`);
     $('#titleBest').innerHTML = (best
       ? `최고 기록 <b style="color:var(--brass-l)">${best.toLocaleString()}</b> · ${meta.bestWave ? meta.bestWave : ''} ${meta.bestSeed ? '· <span style="color:var(--dim)">' + meta.bestSeed + '</span>' : ''}`
       : '아직 세워진 성채가 없다') + (extra.length ? `<br><span class="tb-sub">${extra.join(' · ')}</span>` : '');
@@ -4759,6 +4840,17 @@ BA.UI = (() => {
       const im = el('img'); im.src = assetUrl(r.art); im.title = r.name + ' — ' + r.desc;
       rel.appendChild(im);
     });
+    // 유물 세트
+    const stEl = $('#sideSets');
+    if (stEl) {
+      stEl.innerHTML = '';
+      (game.setStates ? game.setStates() : []).forEach(st => {
+        const row = el('div', 'rs-row' + (st.on2 ? ' on2' : '') + (st.on3 ? ' on3' : ''));
+        row.innerHTML = `<span class="rs-name">${st.name}</span><span class="rs-n">${st.n}/3</span>`;
+        row.title = `${st.name} — 2개: ${st.b2} / 3개: ${st.b3}`;
+        stEl.appendChild(row);
+      });
+    }
     // 시너지
     const sy = $('#sideSyn');
     if (sy) {
@@ -5198,6 +5290,9 @@ BA.UI = (() => {
         banner(n.name, '전설 — 융합');
         toast(`전설 탑 — ${n.name}`, 'ach');
         A.fuse();
+      } else if (n.type === 'set') {
+        toast(`${n.name} ${n.tier}/3 — ${n.bonus}`, 'ach');
+        A.upgrade();
       } else if (n.type === 'fuseReady') {
         toast(`융합 가능 — ${n.a} + ${n.b} → ${n.name}`, 'ach');
         A.upgrade();
@@ -5260,9 +5355,13 @@ BA.UI = (() => {
         <span class="relic-gold">보유 <b>${game.gold}◆</b></span>
       </div>`);
     const list = m.querySelector('#relicList');
+    const relicSetOf = id => D.RELIC_SETS.find(st => st.relics.includes(id));
     game.actOffer.forEach(r => {
       const b = el('button', 'relic-card');
-      b.innerHTML = `<img src="${assetUrl(r.art)}" alt=""><div><div class="rc-name">${r.name}</div><div class="rc-desc">${r.desc}</div></div>`;
+      const st = relicSetOf(r.id);
+      const have = st ? st.relics.filter(x => game.relics.includes(x)).length : 0;
+      const setTag = st ? `<div class="rc-set">${st.name} · ${have}/3${have >= 1 ? ' — 2개부터 세트 효과' : ''}</div>` : '';
+      b.innerHTML = `<img src="${assetUrl(r.art)}" alt=""><div><div class="rc-name">${r.name}</div><div class="rc-desc">${r.desc}</div>${setTag}</div>`;
       b.onclick = () => {
         unlockCodex('relic', r.id);
         game.takeRelic(r);
@@ -5371,13 +5470,32 @@ BA.UI = (() => {
       if (cur.streak >= 7 && !meta.ach.includes('daily7')) { meta.ach.push('daily7'); setTimeout(() => toast('업적 — 칠일의 서약', 'ach'), 1200); }
       meta.daily = cur;
     }
+    // 주간 도전 기록
+    const wi = weeklyInfo();
+    if (game.seed === wi.seed) {
+      if (!meta.weekly || meta.weekly.key !== wi.key) meta.weekly = { key: wi.key, best: 0, wave: 0, contracts: game.contracts.slice() };
+      if (sc > (meta.weekly.best || 0)) {
+        meta.weekly.best = sc;
+        meta.weekly.wave = game.act * 8 + game.wave + 1;
+        meta.weekly.date = new Date().toISOString().slice(0, 10);
+        meta.weekly.contracts = game.contracts.slice();
+      }
+      if (!meta.weeklyHist) meta.weeklyHist = [];
+      const row = meta.weeklyHist.find(r => r.key === wi.key);
+      if (!row) meta.weeklyHist.push({ key: wi.key, best: sc, wave: meta.weekly.wave, date: new Date().toISOString().slice(0, 10) });
+      else if (sc > row.best) { row.best = sc; row.wave = meta.weekly.wave; }
+      meta.weeklyHist.sort((a, b) => b.key.localeCompare(a.key));
+      meta.weeklyHist = meta.weeklyHist.slice(0, 12);
+      if (won) meta.ach.includes('weekly') || meta.ach.push('weekly');
+    }
     // 계약 조합 최고 기록
     if (game.contracts && game.contracts.length) {
       if (!meta.conBest) meta.conBest = {};
       const key = game.contracts.slice().sort().join(',');
       const prev = meta.conBest[key];
       if (!prev || sc > prev.score) {
-        meta.conBest[key] = { score: sc, wave: game.act * 8 + game.wave + 1, date: new Date().toISOString().slice(0, 10), n: game.contracts.length, mul: +game.contractMul.toFixed(2) };
+        const names = game.contracts.map(id => (D.CONTRACTS.find(c => c.id === id) || { name: id }).name);
+        meta.conBest[key] = { score: sc, wave: game.act * 8 + game.wave + 1, date: new Date().toISOString().slice(0, 10), n: game.contracts.length, mul: +game.contractMul.toFixed(2), names };
       }
     }
     // 무한 침공 기록표
@@ -5410,6 +5528,7 @@ BA.UI = (() => {
       <div class="con-mul"><span>점수 배율${meta.best ? ' · 최고 ' + meta.best.toLocaleString() : ''}</span><b id="conMul">×1.00</b></div>
       <div class="con-best" id="conBest"></div>
       <div class="close-row">
+        <button class="btn ghost" id="conRec">기록표</button>
         <button class="btn ghost" id="conClose">닫기</button>
         <button class="btn primary" id="conGo">계약하고 시작</button>
       </div>`);
@@ -5447,6 +5566,7 @@ BA.UI = (() => {
       if (pick.length) toast('계약 ' + pick.length + '개 — 점수 배율 ×' + game.contractMul.toFixed(2));
     };
     m.querySelector('#conClose').onclick = closeModal;
+    m.querySelector('#conRec').onclick = showRecords;
   }
 
   /* ---------- 오늘의 도전 · 무한 기록 ---------- */
@@ -5462,6 +5582,34 @@ BA.UI = (() => {
     for (const ch of di.key) h = (h * 31 + ch.charCodeAt(0)) % 9973;
     const pool = D.CONTRACTS.filter(c => c.id !== 'draft');
     return pool[h % pool.length];
+  }
+
+  function weeklyInfo() {
+    const d = new Date();
+    const t = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    const day = (t.getDay() + 6) % 7;             // 월요일 시작
+    t.setDate(t.getDate() - day);
+    const key = `${t.getFullYear()}${String(t.getMonth() + 1).padStart(2, '0')}${String(t.getDate()).padStart(2, '0')}`;
+    return { key, seed: 'BW-' + key.slice(2) };
+  }
+
+  function weeklyContracts() {
+    const wi = weeklyInfo();
+    let h = 0;
+    for (const ch of wi.key) h = (h * 31 + ch.charCodeAt(0)) % 9973;
+    const pool = D.CONTRACTS.filter(c => c.id !== 'draft');
+    const a = pool[h % pool.length];
+    let b = pool[(h + 3) % pool.length];
+    if (b.id === a.id) b = pool[(h + 5) % pool.length];
+    return [a, b];
+  }
+
+  function startWeekly() {
+    const wi = weeklyInfo();
+    const cs = weeklyContracts();
+    A.unlock();
+    startGame(wi.seed, 0, false, cs.map(c => c.id));
+    toast(`주간 도전 — ${wi.seed} · ${cs.map(c => c.name).join(' + ')}`);
   }
 
   function startDaily() {
@@ -5614,8 +5762,10 @@ BA.UI = (() => {
         ${d.phase2 ? `<div class="cd-note">2페이즈 — ${d.phase2.title}: 이동 ${Math.round((d.phase2.spd - 1) * 100)}%↑, 성채 피해 +${d.phase2.dmg}, 기믹 강화</div>` : ''}`;
     }
     const d = D.RELICS.find(x => x.id === id);
+    const set = D.RELIC_SETS.find(st => st.relics.includes(id));
+    const setHtml = set ? `<div class="cd-note" style="color:#b8a0e8">세트 — ${set.name} (3종) · 2개: ${set.b2} · 3개: ${set.b3}</div>` : '';
     return `<div class="cd-head"><img src="${assetUrl(d.art)}" alt=""><div>
-        <div class="cd-name">${d.name}</div><div class="cd-desc">${d.desc}</div></div></div>`;
+        <div class="cd-name">${d.name}</div><div class="cd-desc">${d.desc}</div></div></div>${setHtml}`;
   }
 
   function showCodex(tab) {
@@ -5674,7 +5824,7 @@ BA.UI = (() => {
   function showSettings() {
     const endBest = (meta.endless && meta.endless.best) || 0;
     const dailyToday = (meta.daily && meta.daily.key === dailyInfo().key) ? meta.daily.best : 0;
-    const m = openModal(`<h2>설정</h2><div class="sub">성채의 설계자 · v3.7.0</div>
+    const m = openModal(`<h2>설정</h2><div class="sub">성채의 설계자 · v3.8.0</div>
       <div class="set-stats">
         <div><div class="lbl">런</div><div class="v">${meta.runs || 0}</div></div>
         <div><div class="lbl">누적 처치</div><div class="v">${(meta.kills || 0).toLocaleString()}</div></div>
@@ -5753,6 +5903,34 @@ BA.UI = (() => {
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') m.querySelector('#seedGo').click(); });
   }
 
+  function showRecords() {
+    const rows = Object.entries(meta.conBest || {}).map(([key, v]) => {
+      const names = (v.names || key.split(',').map(id => (D.CONTRACTS.find(c => c.id === id) || { name: id }).name));
+      return { key, names, ...v };
+    }).sort((a, b) => b.score - a.score).slice(0, 12);
+    const conHtml = rows.length ? rows.map((r, i) => `<div class="rec-row"><span class="rec-rank">${i + 1}</span>
+        <span class="rec-con">${r.names.join(' + ')}</span><b>×${(r.mul || 1).toFixed(2)}</b>
+        <span class="rec-score">${r.score.toLocaleString()}</span>
+        <span class="rec-date">${r.wave}W · ${r.date || ''}</span></div>`).join('')
+      : '<div class="rec-empty">계약을 걸고 완주하면 조합별 최고 기록이 쌓인다.</div>';
+    const wh = (meta.weeklyHist || []).slice().sort((a, b) => b.key.localeCompare(a.key));
+    const wkHtml = wh.length ? wh.map(r => {
+      const k = r.key;
+      const label = `${k.slice(0, 4)}-${k.slice(4, 6)}-${k.slice(6, 8)} 주`;
+      const cur = meta.weekly && meta.weekly.key === k;
+      return `<div class="rec-row${cur ? ' cur' : ''}"><span class="rec-seed">${label}</span>
+        <b>${(r.best || 0).toLocaleString()}</b><span class="rec-date">${r.wave || 0}웨이브${cur ? ' · 이번 주' : ''}</span></div>`;
+    }).join('') : '<div class="rec-empty">아직 주간 도전 기록이 없다.</div>';
+    const m = openModal(`<h2>기록표</h2>
+      <div class="sub">계약 조합별 최고 점수와 주간 도전 기록.</div>
+      <div class="rec-label">계약 조합</div>
+      <div class="rec-list">${conHtml}</div>
+      <div class="rec-label" style="margin-top:14px">주간 도전</div>
+      <div class="rec-list">${wkHtml}</div>
+      <div class="close-row"><button class="btn" id="rclose">닫기</button></div>`, 'wide');
+    m.querySelector('#rclose').onclick = closeModal;
+  }
+
   function showMenu() {
     const m = openModal(`<h2>${D.ACTS[Math.min(game ? game.act : 0, 3)].name}</h2>
       <div class="sub">시드 ${game ? game.seed : '-'} · ${game ? '승천 ' + game.ascension : ''}</div>
@@ -5761,6 +5939,7 @@ BA.UI = (() => {
         <button class="btn ghost" id="m-codex">도감</button>
         <button class="btn ghost" id="m-ach">업적</button>
         <button class="btn ghost" id="m-endless">무한 기록</button>
+        <button class="btn ghost" id="m-records">기록표</button>
         <button class="btn ghost" id="m-set">설정</button>
       </div>
       <div class="close-row">
@@ -5771,6 +5950,7 @@ BA.UI = (() => {
     m.querySelector('#m-codex').onclick = () => showCodex('tower');
     m.querySelector('#m-ach').onclick = showAch;
     m.querySelector('#m-endless').onclick = showEndless;
+    m.querySelector('#m-records').onclick = showRecords;
     m.querySelector('#m-set').onclick = showSettings;
     m.querySelector('#m-close').onclick = closeModal;
     m.querySelector('#m-quit').onclick = () => { closeModal(); toTitle(); };
@@ -5793,6 +5973,14 @@ BA.UI = (() => {
     $('#btn-seed').onclick = showSeed;
     const dbtn = $('#btn-daily');
     if (dbtn) dbtn.onclick = startDaily;
+    const wbtn = $('#btn-weekly');
+    if (wbtn) {
+      const wi = weeklyInfo(), cs = weeklyContracts();
+      wbtn.title = `이번 주 시드 ${wi.seed} — 계약 ${cs.map(c => c.name).join(' + ')}`;
+      wbtn.onclick = startWeekly;
+    }
+    const rbtn = $('#btn-records');
+    if (rbtn) rbtn.onclick = showRecords;
     const cbtn = $('#btn-contract');
     if (cbtn) cbtn.onclick = showContracts;
     const ebtn = $('#btn-endless');
