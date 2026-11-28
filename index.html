@@ -278,6 +278,9 @@ b,strong{font-weight:700}
 .dock-hint b{color:var(--brass-l)}
 .dock-hint .warn{color:#ff9a6a}
 .draft-row{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.draft-row.four .card-name{font-size:11px}
+.draft-row.four .card-meta{font-size:9px}
+.draft-row.four .card-art{aspect-ratio:1.6/1}
 .card{
   position:relative;display:flex;flex-direction:column;align-items:stretch;gap:3px;
   padding:5px 5px 6px;border-radius:9px;text-align:left;
@@ -1502,6 +1505,13 @@ BA.ENGINE = (() => {
         }
       });
       this.spawnQ.sort((a, b) => a.t - b.t);
+      if (!this._seen) this._seen = new Set();
+      const fresh = [];
+      comp.forEach(g => { if (!this._seen.has(g.id)) { this._seen.add(g.id); fresh.push(g.id); } });
+      fresh.forEach(id => {
+        const d = D.ENEMIES[id];
+        this.notes.push({ type: 'newfoe', id, name: d.name, desc: d.desc || '' });
+      });
       this.waveTotal = this.spawnQ.length;
       this.spawned = 0;
       this.offerUsed = false;
@@ -1539,7 +1549,7 @@ BA.ENGINE = (() => {
     }
     fxPush(o) {
       if (this.fx.length >= 420) return;
-      if (o.life == null) { o.t = 0; o.life = o.type === 'spawn' ? 0.6 : o.type === 'death' ? 0.5 : o.type === 'hit' ? 0.22 : 0.5; }
+      if (o.life == null) { o.t = 0; o.life = o.type === 'spawn' ? 0.6 : o.type === 'death' ? 0.5 : o.type === 'hit' ? 0.22 : o.type === 'leak' ? 0.4 : 0.5; }
       this.fx.push(o);
     }
     fxText(x, y, txt, cls) { this.fxPush({ type: 'text', x: x + 0.5, y: y + 0.4, txt, cls: cls || 'dmg', t: 0, life: 0.9 }); }
@@ -2337,8 +2347,8 @@ BA.RENDER = (() => {
     if (im) {
       b.save();
       b.imageSmoothingQuality = 'high';
-      const s = kw * 1.42;
-      b.drawImage(im, kx + kw / 2 - s / 2, ky + kh - s * 0.9, s, s);
+      const s = kw * 1.56;
+      b.drawImage(im, kx + kw / 2 - s / 2, ky + kh + cs * 0.04 - s, s, s);
       b.restore();
     }
 
@@ -2962,9 +2972,19 @@ BA.RENDER = (() => {
         }
         case 'leak': {
           ctx.save();
-          ctx.globalAlpha = (1 - k) * 0.65;
-          ctx.fillStyle = '#c8322a';
+          const a = (1 - k) * 0.5;
+          const g = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.18, W / 2, H / 2, Math.max(W, H) * 0.7);
+          g.addColorStop(0, 'rgba(160,30,20,0)');
+          g.addColorStop(1, `rgba(190,40,26,${a})`);
+          ctx.fillStyle = g;
           ctx.fillRect(0, 0, W, H);
+          // 성채 쪽 충격
+          const kx = px(KEEP.x + KEEP.w / 2), ky = py(KEEP.y);
+          const kg = ctx.createRadialGradient(kx, ky, 2, kx, ky, cs * 2.2);
+          kg.addColorStop(0, `rgba(255,90,60,${a * 1.2})`);
+          kg.addColorStop(1, 'rgba(200,40,20,0)');
+          ctx.fillStyle = kg;
+          ctx.beginPath(); ctx.arc(kx, ky, cs * 2.2, 0, 7); ctx.fill();
           ctx.restore();
           break;
         }
@@ -3287,6 +3307,9 @@ BA.UI = (() => {
     if (!game) return;
     const row = $('#draftRow');
     row.innerHTML = '';
+    const nOffers = (game.offers && game.offers.length) || 3;
+    row.style.gridTemplateColumns = `repeat(${nOffers},1fr)`;
+    row.classList.toggle('four', nOffers >= 4);
     const hint = $('#dockHint');
     const actions = $('#dockActions');
     actions.innerHTML = '';
@@ -3362,6 +3385,17 @@ BA.UI = (() => {
         const cancel = el('button', 'btn slim', '취소');
         cancel.onclick = () => cancelPlace();
         actions.appendChild(cancel);
+      } else if (game.placeableCells(pendingCard).length === 0) {
+        hint.innerHTML = `<span class="warn">${pendingCard.name} — 지금 놓을 수 있는 칸이 없다.</span>`;
+        const swap = el('button', 'btn wide', '다른 카드 받기');
+        swap.onclick = () => {
+          game.drawOffers(true);
+          pendingCard = null; pendingIdx = -1; ui.preview = null;
+          A.ui(); renderOffers();
+        };
+        const cancel = el('button', 'btn slim', '취소');
+        cancel.onclick = () => cancelPlace();
+        actions.appendChild(cancel); actions.appendChild(swap);
       } else {
         const d = D.TOWERS[pendingCard.id];
         let stat = '';
@@ -3602,6 +3636,9 @@ BA.UI = (() => {
         setTimeout(() => showVictory(), 420);
       } else if (n.type === 'defeat') {
         setTimeout(() => showDefeat(), 420);
+      } else if (n.type === 'newfoe') {
+        toast(`새 적 — ${n.name}${n.desc ? ' · ' + n.desc : ''}`);
+        unlockCodex('enemy', n.id);
       } else if (n.type === 'relic') {
         toast('유물 — ' + n.name, 'ach');
       }
@@ -3909,7 +3946,8 @@ BA.UI = (() => {
   }
 
   document.addEventListener('DOMContentLoaded', boot);
-  return { boot, get game() { return game; }, get debugUi() { return ui; }, startGame, showCodex, showAch, showHelp };
+  function refresh() { renderOffers(); renderHud(true); syncSide(); }
+  return { boot, get game() { return game; }, get debugUi() { return ui; }, refresh, startGame, showCodex, showAch, showHelp };
 })();
 
 </script>
