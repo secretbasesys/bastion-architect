@@ -2156,19 +2156,24 @@ BA.ENGINE = (() => {
       if (w < 8) return D.WAVES[act][w];
       // 무한: 3막 풀에서 조합
       const pool = ['knight', 'golem', 'wraith', 'hound', 'shield', 'shaman', 'sapper', 'priest', 'titan', 'voidling', 'phantom'];
-      const k = 3 + Math.min(4, Math.floor((w - 8) / 3));
+      const k = 3 + Math.min(4, Math.floor((w - 8) / 4));
       const out = [];
       for (let i = 0; i < k; i++) {
         const id = pool[Math.floor(this.rng() * pool.length)];
-        out.push({ id, n: 2 + Math.floor(w / 6), gap: 1.2, at: i * 1.4 });
+        out.push({ id, n: 2 + Math.floor(w / 7), gap: 1.2, at: i * 1.4 });
+      }
+      // 5웨이브마다 옛 보스가 다시 온다
+      if ((w - 8) % 5 === 4) {
+        const bosses = ['boss_gatekeeper', 'boss_hierarch', 'boss_wyrm', 'boss_abyss', 'boss_architect'];
+        out.push({ id: bosses[Math.floor((w - 8) / 5) % bosses.length], n: 1, gap: 1, at: 3 });
       }
       return out;
     }
 
     waveHP() {
-      const within = this.wave < 8 ? this.wave : 8 + (this.wave - 8) * 1.4;
+      const within = this.wave < 8 ? this.wave : 8 + (this.wave - 8) * 0.66;
       const actMul = D.ACT_HP[Math.min(this.act, D.ACT_HP.length - 1)];
-      const endMul = this.wave >= 8 ? 1 + (this.wave - 7) * 0.55 : 1;
+      const endMul = this.wave >= 8 ? 1 + (this.wave - 7) * 0.16 : 1;
       const asc = 1 + this.ascension * 0.05;
       const con = this.hasContract('hp') ? 1.25 : 1;
       return Math.pow(D.WAVE_HP, within) * actMul * endMul * asc * con;
@@ -2213,7 +2218,9 @@ BA.ENGINE = (() => {
 
     spawn(id) {
       const d = D.ENEMIES[id];
-      const hpMul = this.waveHP() * (d.boss ? 1 - this.ascension * 0.02 : 1) * (d.boss && this.hasContract('boss') ? 1.35 : 1);
+      const hpMul = this.waveHP() * (d.boss ? 1 - this.ascension * 0.02 : 1)
+        * (d.boss && this.hasContract('boss') ? 1.35 : 1)
+        * (d.boss && this.endless ? 0.55 : 1);
       const e = {
         uid: this.enemySeq++, id, def: d,
         hp: d.hp * hpMul, maxHp: d.hp * hpMul,
@@ -2910,7 +2917,10 @@ BA.ENGINE = (() => {
       this.state = 'cleared';
       this.stopShake();
       this.notes.push({ type: 'waveclear', bonus, leaks: this.waveLeaks });
-      if (wasBoss) {
+      if (wasBoss && this.endless) {
+        // 무한 침공의 보스는 막을 끝내지 않는다 — 다음 웨이브로
+        this.nextWave();
+      } else if (wasBoss) {
         // 막 종료
         if (this.act === 0 && !this.stats.noLeakAct) { /* noop */ }
         this.notes.push({ type: 'actclear', act: this.act });
@@ -5992,7 +6002,7 @@ BA.UI = (() => {
   function showSettings() {
     const endBest = (meta.endless && meta.endless.best) || 0;
     const dailyToday = (meta.daily && meta.daily.key === dailyInfo().key) ? meta.daily.best : 0;
-    const m = openModal(`<h2>설정</h2><div class="sub">성채의 설계자 · v4.2.0</div>
+    const m = openModal(`<h2>설정</h2><div class="sub">성채의 설계자 · v4.3.0</div>
       <div class="set-stats">
         <div><div class="lbl">런</div><div class="v">${meta.runs || 0}</div></div>
         <div><div class="lbl">누적 처치</div><div class="v">${(meta.kills || 0).toLocaleString()}</div></div>
