@@ -707,6 +707,9 @@ b,strong{font-weight:700}
 .es-chip{font-size:10.5px;padding:2px 7px;border-radius:20px;color:#c8b8ff;border:1px solid rgba(160,120,240,.4);background:rgba(120,90,200,.12)}
 .es-chip.on3{color:#ffe6b0;border-color:rgba(232,198,106,.6);background:linear-gradient(90deg,rgba(201,162,39,.16),rgba(140,100,220,.16))}
 
+.cd-recipe{margin-bottom:8px;font-size:11.5px;color:#d8c8ff;background:rgba(120,90,200,.12);border:1px solid rgba(160,120,240,.3);border-radius:7px;padding:6px 8px}
+.cd-recipe .cd-cost{color:var(--gold);font-weight:700}
+
 </style>
 </head>
 <body>
@@ -5894,6 +5897,12 @@ BA.UI = (() => {
   }
 
   function codexDetailHtml(kind, id) {
+    if (kind === 'legend') {
+      const f = D.FUSIONS.find(x => x.result === id);
+      const base = codexDetailHtml('tower', id);
+      const rec = f ? `<div class="cd-recipe"><span class="cd-label">융합</span> ${D.TOWERS[f.a].name} <b>+</b> ${D.TOWERS[f.b].name} <b>→</b> ${D.TOWERS[f.result].name} <span class="cd-cost">${f.cost}◆</span> · 둘 다 3단·인접</div>` : '';
+      return rec + base;
+    }
     if (kind === 'tower') {
       const d = D.TOWERS[id];
       const aw = D.AWAKEN[id] || [];
@@ -5959,7 +5968,7 @@ BA.UI = (() => {
     tab = tab || 'tower';
     const m = openModal(`<h2>도감</h2><div class="sub">만난 것만 기록된다. 항목을 눌러 각성 갈래·약점을 본다.</div>
       <div class="codex-tabs" id="ctabs">
-        <button data-t="tower">탑 · 구조물</button><button data-t="enemy">적</button><button data-t="relic">유물</button>
+        <button data-t="tower">탑 · 구조물</button><button data-t="legend">전설</button><button data-t="enemy">적</button><button data-t="relic">유물</button>
       </div>
       <div class="codex-detail" id="cdetail"></div>
       <div class="codex-grid" id="cgrid"></div>
@@ -5973,7 +5982,10 @@ BA.UI = (() => {
       if (t === 'tower') items = Object.entries(D.TOWERS).map(([id, d]) => ({ id, kind: 'tower', art: d.art, name: d.name, sub: d.role }));
       if (t === 'enemy') items = Object.entries(D.ENEMIES).map(([id, d]) => ({ id, kind: 'enemy', art: d.art, name: d.name, sub: d.boss ? '보스' : `방어 ${d.armor} · ${d.spd}/초` }));
       if (t === 'relic') items = D.RELICS.map(d => ({ id: d.id, kind: 'relic', art: d.art, name: d.name, sub: d.desc }));
-      const un = meta.codex[t] || [];
+      if (t === 'legend') items = D.FUSIONS.map(f => ({
+        id: f.result, kind: 'legend', art: D.TOWERS[f.result].art, name: D.TOWERS[f.result].name,
+        sub: `${D.TOWERS[f.a].name} + ${D.TOWERS[f.b].name}` }));
+      const un = t === 'legend' ? items.map(i => i.id) : (meta.codex[t] || []);
       items.forEach(it => {
         const known = un.includes(it.id);
         const d = el('div', 'codex-item' + (known ? '' : ' locked'));
@@ -6011,7 +6023,7 @@ BA.UI = (() => {
   function showSettings() {
     const endBest = (meta.endless && meta.endless.best) || 0;
     const dailyToday = (meta.daily && meta.daily.key === dailyInfo().key) ? meta.daily.best : 0;
-    const m = openModal(`<h2>설정</h2><div class="sub">성채의 설계자 · v4.3.1</div>
+    const m = openModal(`<h2>설정</h2><div class="sub">성채의 설계자 · v4.4.0</div>
       <div class="set-stats">
         <div><div class="lbl">런</div><div class="v">${meta.runs || 0}</div></div>
         <div><div class="lbl">누적 처치</div><div class="v">${(meta.kills || 0).toLocaleString()}</div></div>
