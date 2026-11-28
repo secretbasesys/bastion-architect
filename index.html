@@ -102,7 +102,7 @@ b,strong{font-weight:700}
 }
 .crest{width:112px;height:auto;filter:drop-shadow(0 0 18px rgba(255,170,60,.22));margin-bottom:6px}
 .game-title{
-  font-size:clamp(34px,10.5vw,52px);line-height:1.02;letter-spacing:.06em;
+  font-size:clamp(34px,10.5vw,52px);line-height:1.14;padding:0 0 .04em;letter-spacing:.06em;
   color:#f6ecd2;text-shadow:0 2px 0 #000,0 0 26px rgba(255,170,70,.28),0 0 60px rgba(255,120,30,.12);
 }
 .game-title em{display:block;font-style:normal;color:var(--brass-l);
@@ -176,6 +176,15 @@ b,strong{font-weight:700}
 .speed-box button + button{border-left:1px solid rgba(201,162,39,.14)}
 .speed-box button.on{color:#22190a;background:linear-gradient(180deg,#e8c66a,#b98f22)}
 
+.hud-asc{display:none;font-size:10px;font-weight:700;color:#22190a;background:linear-gradient(180deg,#e8c66a,#b98f22);
+  border-radius:5px;padding:2px 5px;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.hud-asc.show{display:block}
+.pause-overlay{position:absolute;inset:0;z-index:20;display:none;align-items:center;justify-content:center;
+  background:rgba(6,5,4,.62);backdrop-filter:blur(2px)}
+.pause-overlay.show{display:flex}
+.po-in{text-align:center}
+.po-t{font-family:var(--serif);font-size:26px;letter-spacing:.2em;color:#f6ecd2;text-indent:.2em}
+.po-s{font-size:11.5px;color:var(--muted);margin-top:6px}
 .stage{flex:1;display:flex;min-height:0;position:relative}
 .board-wrap{flex:1;position:relative;min-width:0;min-height:0}
 #board{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
@@ -194,6 +203,33 @@ b,strong{font-weight:700}
 .wave-strip .ec b{font-size:10.5px;color:var(--brass-l);font-variant-numeric:tabular-nums}
 .wave-strip .boss{background:rgba(200,70,50,.16);border-color:rgba(224,96,74,.45)}
 .wave-strip .boss span{color:#f0b8a8}
+.boss-bar{
+  position:absolute;left:50%;top:6px;transform:translateX(-50%);width:min(440px,94%);z-index:5;
+  display:none;padding:5px 9px 6px;border-radius:9px;
+  background:linear-gradient(180deg,rgba(28,12,10,.94),rgba(14,7,6,.9));
+  border:1px solid rgba(224,96,74,.45);
+  box-shadow:0 6px 20px rgba(0,0,0,.55),0 0 22px rgba(200,60,40,.12);
+}
+.boss-bar.show{display:block}
+.bb-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px}
+.bb-name{font-family:var(--serif);font-size:12px;font-weight:700;color:#f0c0a8;letter-spacing:.04em;
+  text-shadow:0 0 10px rgba(224,96,74,.5)}
+.bb-hp{font-size:10px;color:#c89a8a;font-variant-numeric:tabular-nums}
+.bb-track{height:7px;border-radius:4px;background:#2a1410;overflow:hidden;border:1px solid rgba(0,0,0,.5)}
+.bb-fill{height:100%;width:100%;background:linear-gradient(180deg,#e0604a,#8f2f26);transition:width .18s}
+.banner{
+  position:absolute;left:0;right:0;top:38%;z-index:4;text-align:center;pointer-events:none;opacity:0;
+}
+.banner.show{animation:bannerIn 2.2s ease forwards}
+.banner .b1{font-family:var(--serif);font-size:clamp(20px,6vw,30px);font-weight:700;color:#f6ecd2;
+  letter-spacing:.1em;text-shadow:0 2px 0 #000,0 0 26px rgba(255,170,70,.35)}
+.banner .b2{font-size:11px;letter-spacing:.3em;color:var(--brass);margin-top:4px;text-indent:.3em}
+@keyframes bannerIn{
+  0%{opacity:0;transform:translateY(8px) scale(.98)}
+  12%{opacity:1;transform:none}
+  74%{opacity:1}
+  100%{opacity:0}
+}
 .board-info{
   position:absolute;left:8px;right:8px;bottom:6px;z-index:3;display:flex;justify-content:center;
   gap:6px;flex-wrap:nowrap;overflow:hidden;
@@ -283,7 +319,34 @@ b,strong{font-weight:700}
 .dock-actions .btn.wide{flex:1.6}
 .dock-actions .btn.slim{flex:0 0 auto;padding:10px 12px;font-size:12.5px}
 .dock-actions .btn.slim:only-child{flex:1;max-width:none}
-@media (min-width:900px){ .board-info{display:none} }
+@media (min-width:900px){ .boss-bar{
+  position:absolute;left:50%;top:6px;transform:translateX(-50%);width:min(440px,94%);z-index:5;
+  display:none;padding:5px 9px 6px;border-radius:9px;
+  background:linear-gradient(180deg,rgba(28,12,10,.94),rgba(14,7,6,.9));
+  border:1px solid rgba(224,96,74,.45);
+  box-shadow:0 6px 20px rgba(0,0,0,.55),0 0 22px rgba(200,60,40,.12);
+}
+.boss-bar.show{display:block}
+.bb-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px}
+.bb-name{font-family:var(--serif);font-size:12px;font-weight:700;color:#f0c0a8;letter-spacing:.04em;
+  text-shadow:0 0 10px rgba(224,96,74,.5)}
+.bb-hp{font-size:10px;color:#c89a8a;font-variant-numeric:tabular-nums}
+.bb-track{height:7px;border-radius:4px;background:#2a1410;overflow:hidden;border:1px solid rgba(0,0,0,.5)}
+.bb-fill{height:100%;width:100%;background:linear-gradient(180deg,#e0604a,#8f2f26);transition:width .18s}
+.banner{
+  position:absolute;left:0;right:0;top:38%;z-index:4;text-align:center;pointer-events:none;opacity:0;
+}
+.banner.show{animation:bannerIn 2.2s ease forwards}
+.banner .b1{font-family:var(--serif);font-size:clamp(20px,6vw,30px);font-weight:700;color:#f6ecd2;
+  letter-spacing:.1em;text-shadow:0 2px 0 #000,0 0 26px rgba(255,170,70,.35)}
+.banner .b2{font-size:11px;letter-spacing:.3em;color:var(--brass);margin-top:4px;text-indent:.3em}
+@keyframes bannerIn{
+  0%{opacity:0;transform:translateY(8px) scale(.98)}
+  12%{opacity:1;transform:none}
+  74%{opacity:1}
+  100%{opacity:0}
+}
+.board-info{display:none} }
 .btn.start{background:linear-gradient(180deg,#e8c66a,#b98f22 62%,#8a6c18);color:#22190a;border-color:#f0d68a;font-weight:800}
 .btn .cost{font-size:11px;opacity:.75;font-variant-numeric:tabular-nums}
 
@@ -312,7 +375,9 @@ b,strong{font-weight:700}
 .ts-buffs .b{font-size:10.5px;padding:2px 7px;border-radius:20px;background:rgba(201,162,39,.12);border:1px solid rgba(201,162,39,.3);color:var(--brass-l)}
 .ts-buffs .b.gold{color:var(--gold);border-color:rgba(255,215,106,.3);background:rgba(255,215,106,.08)}
 .ts-buffs .b.heal{color:#a8f0c0;border-color:rgba(168,240,192,.25);background:rgba(168,240,192,.07)}
-.ts-actions{display:flex;gap:6px}
+.ts-aw{width:100%;font-size:10.5px;color:var(--dim);line-height:1.3;margin-top:2px}
+.ts-actions{display:flex;gap:6px;flex-wrap:wrap}
+.ts-actions .btn{min-width:0}
 .ts-actions .btn{flex:1;padding:9px 6px;font-size:13px}
 .ts-actions .prio{flex:0 0 auto;font-size:12px;padding:9px 10px}
 
@@ -507,6 +572,7 @@ b,strong{font-weight:700}
           <span class="wave-num" id="waveNum">1 / 8</span>
         </div>
       </div>
+      <div class="hud-asc" id="hudAsc"></div>
       <div class="hud-mid">
         <div class="keep-bar"><div class="keep-fill" id="keepFill"></div><span id="keepTxt">20 / 20</span></div>
       </div>
@@ -522,6 +588,11 @@ b,strong{font-weight:700}
     <div class="stage">
       <div class="board-wrap">
         <div class="wave-strip" id="waveStrip"></div>
+        <div class="boss-bar" id="bossBar">
+          <div class="bb-top"><span class="bb-name" id="bbName"></span><span class="bb-hp" id="bbHp"></span></div>
+          <div class="bb-track"><div class="bb-fill" id="bbFill"></div></div>
+        </div>
+        <div class="banner" id="banner"></div>
         <canvas id="board"></canvas>
         <div class="wave-chip" id="waveChip"></div>
         <div class="board-info" id="boardInfo"></div>
@@ -541,6 +612,8 @@ b,strong{font-weight:700}
         </div>
       </aside>
     </div>
+
+    <div class="pause-overlay" id="pauseOverlay"><div class="po-in"><div class="po-t">일시정지</div><div class="po-s">계속하려면 화면을 누르세요</div></div></div>
 
     <footer class="dock" id="dock">
       <div class="dock-hint" id="dockHint"></div>
@@ -686,6 +759,59 @@ BA.DATA = (() => {
     },
   };
 
+
+  /* ---------- 각성 (Lv.3 이후 두 갈래) ---------- */
+  const AWAKEN = {
+    arrow: [
+      { n: '연사', d: '공격 속도 +35%, 피해 -10%', fx: { intMul: 0.72, dmgMul: 0.9 } },
+      { n: '매의 눈', d: '사거리 +25%, 치명타 +20%', fx: { rangeMul: 1.25, critAdd: 0.2 } },
+    ],
+    ballista: [
+      { n: '중쇠뇌', d: '피해 +60%', fx: { dmgMul: 1.6 } },
+      { n: '쇠사슬 볼트', d: '2체 관통, 피해 -10%', fx: { pierceHits: 2, dmgMul: 0.9 } },
+    ],
+    bombard: [
+      { n: '대형 화약', d: '폭발 범위 +45%, 피해 +20%', fx: { splashMul: 1.45, dmgMul: 1.2 } },
+      { n: '속사 박격포', d: '공격 속도 +45%, 범위 -20%', fx: { intMul: 0.69, splashMul: 0.8 } },
+    ],
+    tesla: [
+      { n: '폭풍 첨탑', d: '연쇄 +2체', fx: { chainsAdd: 2 } },
+      { n: '고압 방전', d: '피해 +45%, 감전 3초', fx: { dmgMul: 1.45, markDur: 3 } },
+    ],
+    frost: [
+      { n: '절대 영도', d: '감속 +15%p, 지속 +50%', fx: { slowAdd: 0.15, slowDurMul: 1.5 } },
+      { n: '서리 폭풍', d: '피해 3배, 범위 +20%', fx: { dmgMul: 3, rangeMul: 1.2 } },
+    ],
+    flame: [
+      { n: '지옥불', d: '화상 2배, 방어도 -4', fx: { burnMul: 2, armorShred: 4 } },
+      { n: '화염 방사', d: '사거리 +35%, 공속 +25%', fx: { rangeMul: 1.35, intMul: 0.8 } },
+    ],
+    poison: [
+      { n: '역병', d: '독 피해 2배, 최대 7중첩', fx: { poisonMul: 2, poisonStacks: 7 } },
+      { n: '맹독', d: '직격 피해 +60%', fx: { dmgMul: 1.6 } },
+    ],
+    sniper: [
+      { n: '처형', d: '체력 30% 이하 적 즉사', fx: { execute: 0.3 } },
+      { n: '관통탄', d: '2체 관통, 피해 +20%', fx: { pierceHits: 2, dmgMul: 1.2 } },
+    ],
+    pierce: [
+      { n: '철갑 노선', d: '관통 폭 +60%, 피해 +30%', fx: { halfWidthMul: 1.6, dmgMul: 1.3 } },
+      { n: '연사 궤', d: '공격 속도 +50%', fx: { intMul: 0.66 } },
+    ],
+    bell: [
+      { n: '대성당', d: '인접 피해 +30%', fx: { buffDmgAdd: 0.12 } },
+      { n: '성가', d: '인접 공속 +25%', fx: { buffAspdAdd: 0.15 } },
+    ],
+    treasury: [
+      { n: '국고', d: '웨이브당 +6골드', fx: { goldAdd: 4 } },
+      { n: '세리', d: '인접 정원당 +3골드', fx: { gardenAdd: 2 } },
+    ],
+    ward: [
+      { n: '성수', d: '10초마다 성채 +2', fx: { heal: 1, healEvery: -4 } },
+      { n: '축복', d: '인접 상태이상 +50%', fx: { statusAdd: 0.25 } },
+    ],
+  };
+
   /* 카드 덱 가중치 */
   const DECK = [
     { id: 'road', kind: 'road', name: '길 타일', art: null, w: 26, desc: '침공로 끝을 한 칸 늘린다. 길이 길수록 적이 오래 머문다.' },
@@ -808,6 +934,7 @@ BA.DATA = (() => {
     { id: 'clear', name: '성채의 설계자', desc: '3막을 모두 지켜냈다.' },
     { id: 'flawless', name: '무결점 성벽', desc: '한 웨이브도 새지 않고 1막을 끝냈다.' },
     { id: 'master', name: '장인의 손', desc: '탑 하나를 3단까지 강화했다.' },
+    { id: 'awaken', name: '각성', desc: '탑 하나를 각성시켰다.' },
     { id: 'maze', name: '미로의 대가', desc: '침공로를 25칸까지 늘렸다.' },
     { id: 'fort', name: '철벽', desc: '탑 12기를 동시에 세웠다.' },
     { id: 'bossclean', name: '파수꾼 사냥', desc: '보스를 성채 피해 없이 처치했다.' },
@@ -821,7 +948,7 @@ BA.DATA = (() => {
     { id: 'rich', name: '황금 성채', desc: '골드 300을 모았다.' },
   ];
 
-  return { COLS, ROWS, KEEP, START_GOLD, TOWERS, DECK, ENEMIES, WAVES, ACTS,
+  return { COLS, ROWS, KEEP, START_GOLD, TOWERS, DECK, ENEMIES, WAVES, ACTS, AWAKEN,
            WAVE_HP, ACT_HP, WAVE_SPD, RELICS, ACHIEVEMENTS };
 })();
 
@@ -1156,17 +1283,61 @@ BA.ENGINE = (() => {
     towerStats(t) {
       const d = D.TOWERS[t.defId];
       const rangeRelic = this.relics.includes('relic_range') ? 1.12 : 1;
+      const fx = t.awFx || {};
       const st = {
-        dmg: (d.dmg || 0) * TOWER_UP_MUL[t.lv] * t.buffDmg,
-        interval: (d.interval || 1) / (TOWER_ASPD_MUL[t.lv] * t.buffAspd),
-        range: (d.range || 0) * TOWER_RANGE_MUL[t.lv] * rangeRelic * t.buffRange,
-        splash: d.splash || 0, chains: (d.chains || 0) + (t.lv >= 2 ? 1 : 0),
-        slow: d.slow ? d.slow + (this.relics.includes('relic_slow') ? 0.15 : 0) : 0,
-        slowDur: d.slowDur || 0, burn: d.burn || 0, burnDur: d.burnDur || 0,
-        poison: d.poison || 0, poisonDur: d.poisonDur || 0,
+        dmg: (d.dmg || 0) * TOWER_UP_MUL[t.lv] * t.buffDmg * (fx.dmgMul || 1),
+        interval: (d.interval || 1) / (TOWER_ASPD_MUL[t.lv] * t.buffAspd) * (fx.intMul || 1),
+        range: (d.range || 0) * TOWER_RANGE_MUL[t.lv] * rangeRelic * t.buffRange * (fx.rangeMul || 1),
+        splash: (d.splash || 0) * (fx.splashMul || 1),
+        chains: (d.chains || 0) + (t.lv >= 2 ? 1 : 0) + (fx.chainsAdd || 0),
+        slow: d.slow ? d.slow + (this.relics.includes('relic_slow') ? 0.15 : 0) + (fx.slowAdd || 0) : 0,
+        slowDur: (d.slowDur || 0) * (fx.slowDurMul || 1),
+        burn: (d.burn || 0) * (fx.burnMul || 1), burnDur: d.burnDur || 0,
+        poison: (d.poison || 0) * (fx.poisonMul || 1), poisonDur: d.poisonDur || 0,
+        poisonStacks: fx.poisonStacks || 5,
         pierceArmor: d.pierceArmor || 0, status: t.buffStatus,
+        critAdd: fx.critAdd || 0, execute: fx.execute || 0,
+        pierceHits: fx.pierceHits || 1, halfWidth: 0.5 * (fx.halfWidthMul || 1),
+        armorShred: fx.armorShred || 2, markDur: fx.markDur || 2.2,
       };
       return st;
+    }
+
+    awakenCost(t) {
+      if (t.lv < 3 || t.aw != null) return null;
+      const d = D.TOWERS[t.defId];
+      if (!D.AWAKEN[t.defId]) return null;
+      const disc = this.relics.includes('relic_sell') ? 0.85 : 1;
+      return Math.max(6, Math.round(d.cost * 3.2 * disc));
+    }
+    awaken(t, i) {
+      if (t.lv < 3 || t.aw != null) return false;
+      if (!D.AWAKEN[t.defId]) return false;
+      const c = this.awakenCost(t);
+      if (this.gold < c) { this.note('골드가 부족하다'); return false; }
+      this.gold -= c; this.goldSpent += c;
+      t.aw = i;
+      t.awFx = D.AWAKEN[t.defId][i].fx;
+      this.recalcBuffs();
+      this.fxRing(t.x, t.y, '#ffd76a');
+      this.fxText(t.x, t.y, D.AWAKEN[t.defId][i].n, 'brass');
+      this.ach('awaken');
+      return true;
+    }
+
+    supportVals(t) {
+      const d = D.TOWERS[t.defId];
+      const base = Object.assign({}, d.support || d.build || {});
+      if (t.awFx) {
+        if (t.awFx.buffDmgAdd) base.dmg = (base.dmg || 0) + t.awFx.buffDmgAdd;
+        if (t.awFx.buffAspdAdd) base.aspd = (base.aspd || 0) + t.awFx.buffAspdAdd;
+        if (t.awFx.goldAdd) base.gold = (base.gold || 0) + t.awFx.goldAdd;
+        if (t.awFx.gardenAdd) base.gardenAdd = t.awFx.gardenAdd;
+        if (t.awFx.heal) base.heal = (base.heal || 0) + 1;
+        if (t.awFx.healEvery) base.healEvery = Math.max(6, (base.healEvery || 14) + t.awFx.healEvery);
+        if (t.awFx.statusAdd) base.status = (base.status || 0) + t.awFx.statusAdd;
+      }
+      return base;
     }
 
     recalcBuffs() {
@@ -1177,7 +1348,7 @@ BA.ENGINE = (() => {
       for (const s of this.towers) {
         const sd = D.TOWERS[s.defId];
         if (!sd.support) continue;
-        const b = sd.support;
+        const b = this.supportVals(s);
         for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
           if (!dx && !dy) continue;
           const c = this.cell(s.x + dx, s.y + dy);
@@ -1204,6 +1375,7 @@ BA.ENGINE = (() => {
     upgradeCost(t) {
       if (t.lv >= 3) return null;
       const d = D.TOWERS[t.defId];
+      if (d.kind === 'building') return null;
       const disc = this.relics.includes('relic_sell') ? 0.85 : 1;
       return Math.max(2, Math.round(d.cost * UP_COST[t.lv] * disc));
     }
@@ -1362,7 +1534,11 @@ BA.ENGINE = (() => {
       this._ach.add(id);
       this.notes.push({ type: 'ach', id });
     }
-    fxPush(o) { if (this.fx.length < 420) this.fx.push(o); }
+    fxPush(o) {
+      if (this.fx.length >= 420) return;
+      if (o.life == null) { o.t = 0; o.life = o.type === 'spawn' ? 0.6 : o.type === 'death' ? 0.5 : o.type === 'hit' ? 0.22 : 0.5; }
+      this.fx.push(o);
+    }
     fxText(x, y, txt, cls) { this.fxPush({ type: 'text', x: x + 0.5, y: y + 0.4, txt, cls: cls || 'dmg', t: 0, life: 0.9 }); }
     fxRing(x, y, color) { this.fxPush({ type: 'ring', x: x + 0.5, y: y + 0.5, color, t: 0, life: 0.55, r: 0.7 }); }
     shake(v) { this.shakeT = Math.max(this.shakeT || 0, v); }
@@ -1541,19 +1717,21 @@ BA.ENGINE = (() => {
 
     _updateTowers(dt) {
       for (const t of this.towers) {
+        if (t.recoil > 0) t.recoil = Math.max(0, t.recoil - dt * 5);
+        if (t.muzzle > 0) t.muzzle = Math.max(0, t.muzzle - dt);
         if (t.cd > 0) t.cd -= dt;
         if (t.disabledT > 0) { t.disabledT -= dt; continue; }
         if (t.aspdDebuffT > 0) t.aspdDebuffT -= dt;
         const d = D.TOWERS[t.defId];
         if (d.support) {
-          // 지원 건물: 웨이브 시작 시 처리 + 성수 힐
-          if (d.support.heal) {
+          const sv = this.supportVals(t);
+          if (sv.heal) {
             t.healT = (t.healT || 0) + dt;
-            if (t.healT >= d.support.healEvery) {
+            if (t.healT >= sv.healEvery) {
               t.healT = 0;
               if (this.keepHP < this.keepMax) {
-                this.keepHP = Math.min(this.keepMax, this.keepHP + d.support.heal);
-                this.fxText(t.x, t.y, '+1', 'heal');
+                this.keepHP = Math.min(this.keepMax, this.keepHP + sv.heal);
+                this.fxText(t.x, t.y, '+' + sv.heal, 'heal');
                 this.fxPush({ type: 'healKeep' });
               }
             }
@@ -1567,6 +1745,7 @@ BA.ENGINE = (() => {
         if (!tgt) continue;
         const aspdMul = t.aspdDebuffT > 0 ? 1.3 : 1;
         t.cd = st.interval * aspdMul;
+        t.recoil = 1; t.muzzle = 0.13;
         this._fire(t, st, tgt);
       }
     }
@@ -1596,7 +1775,8 @@ BA.ENGINE = (() => {
       const d = D.TOWERS[t.defId];
       const p = this.posAt(tgt.d);
       const sx = t.x + 0.5, sy = t.y + 0.5;
-      const crit = this.relics.includes('relic_crit') && this.rng() < 0.15;
+      const critChance = (this.relics.includes('relic_crit') ? 0.15 : 0) + (st.critAdd || 0);
+      const crit = critChance > 0 && this.rng() < critChance;
       if (d.proj === 'aura') {
         // 서리: 사거리 내 전체
         let hit = 0;
@@ -1622,7 +1802,7 @@ BA.ENGINE = (() => {
             this._damage(e, st.dmg, { element: 'fire', src: t });
             if (!e.burn) e.burn = { dps: st.burn, t: st.burnDur };
             else { e.burn.dps = Math.max(e.burn.dps, st.burn); e.burn.t = Math.max(e.burn.t, st.burnDur * 0.6); }
-            e.armorShred = 2;
+            e.armorShred = st.armorShred;
           }
         }
         if (hit) this.fxPush({ type: 'flame', x: sx, y: sy, tx: p.x, ty: p.y, r: st.range, t: 0, life: 0.22 });
@@ -1634,7 +1814,7 @@ BA.ENGINE = (() => {
         for (let i = 0; i < maxN && cur; i++) {
           hitList.push(cur);
           this._damage(cur, dmg, { element: 'shock', src: t, crit });
-          cur.markT = 2.2;
+          cur.markT = st.markDur;
           const cp = this.posAt(cur.d);
           let next = null, bd = 2.4;
           for (const e of this.enemies) {
@@ -1644,7 +1824,7 @@ BA.ENGINE = (() => {
             if (dd < bd) { bd = dd; next = e; }
           }
           cur = this.relNext(next, i);
-          dmg *= 0.72;
+          dmg *= (this.relics.includes('relic_chain') ? 0.92 : 0.72);
         }
         const pts = hitList.map(e => { const q = this.posAt(e.d); return { x: q.x, y: q.y }; });
         this.fxPush({ type: 'chain', pts: [{ x: sx, y: sy }, ...pts], t: 0, life: 0.28 });
@@ -1664,8 +1844,8 @@ BA.ENGINE = (() => {
           const proj = rx * ux + ry * uy;
           if (proj < 0 || proj > st.range) continue;
           const perp = Math.abs(rx * uy - ry * ux);
-          if (perp > 0.5) continue;
-          let mult = 1 - Math.min(0.6, Math.abs(perp) * 0.5);
+          if (perp > st.halfWidth) continue;
+          let mult = 1 - Math.min(this.relics.includes('relic_chain') ? 0.25 : 0.6, Math.abs(perp) / (st.halfWidth || 0.5) * (this.relics.includes('relic_chain') ? 0.2 : 0.4));
           if (e.markT > 0) mult += 0.2;
           this._damage(e, st.dmg * mult, { pierceArmor: 0.5, src: t, crit });
           n++;
@@ -1724,9 +1904,16 @@ BA.ENGINE = (() => {
       if (pr.t && !pr.t.dead) {
         const e = pr.t;
         this._damage(e, pr.dmg, { src: pr.src, crit: pr.crit, pierceArmor: pr.st.pierceArmor, element: d.proj === 'flask' ? 'poison' : 'phys' });
+        if (pr.st.pierceHits > 1) {
+          const q = this.posAt(e.d);
+          const near = this.enemies.filter(o => !o.dead && o !== e)
+            .map(o => ({ o, dd: Math.hypot(this.posAt(o.d).x - q.x, this.posAt(o.d).y - q.y) }))
+            .filter(x => x.dd < 1.1).sort((a, b) => a.dd - b.dd).slice(0, pr.st.pierceHits - 1);
+          near.forEach(x => this._damage(x.o, pr.dmg * 0.75, { src: pr.src, pierceArmor: pr.st.pierceArmor, element: 'phys' }));
+        }
         if (pr.st.poison) {
           if (!e.poison) e.poison = { stacks: 0, t: 0, dps: pr.st.poison };
-          e.poison.stacks = Math.min(5, e.poison.stacks + 1);
+          e.poison.stacks = Math.min(pr.st.poisonStacks || 5, e.poison.stacks + 1);
           e.poison.t = pr.st.poisonDur;
           e.poison.dps = pr.st.poison;
           this.stats.poisonMax = Math.max(this.stats.poisonMax, e.poison.stacks);
@@ -1745,7 +1932,7 @@ BA.ENGINE = (() => {
       if (o.crit) dmg *= 2;
       // 방어도
       const pierce = o.pierceArmor || 0;
-      const armor = Math.max(0, (e.def.armor + (e.armorShred ? -e.armorShred : 0)) * (1 - pierce) - (e.armorShred || 0) * 0);
+      const armor = Math.max(0, (e.def.armor - (e.armorShred || 0)) * (1 - pierce));
       if (!o.dot) dmg = Math.max(dmg * 0.15, dmg - armor);
       // 물리 저항
       if (e.def.physResist && !o.dot && o.element === 'phys') dmg *= (1 - e.def.physResist);
@@ -1758,6 +1945,10 @@ BA.ENGINE = (() => {
       if (o.src) o.src.dealt += dmg;
       if (dmg >= 1 && !o.silent) {
         this.fxText(Math.floor(this.posAt(e.d).x), Math.floor(this.posAt(e.d).y), String(Math.round(dmg)), o.element === 'frost' ? 'frost' : (o.crit ? 'crit' : 'dmg'));
+      }
+      if (o.src && o.src.awFx && o.src.awFx.execute && !o.dot && e.hp > 0 && e.hp / e.maxHp <= o.src.awFx.execute) {
+        e.hp = 0;
+        this.fxText(Math.floor(this.posAt(e.d).x), Math.floor(this.posAt(e.d).y), '처형', 'boss');
       }
       if (e.hp <= 0) this._kill(e, o.src);
     }
@@ -1785,12 +1976,13 @@ BA.ENGINE = (() => {
       // 조세 금고 / 정원
       for (const t of this.towers) {
         const d = D.TOWERS[t.defId];
-        if (d.support && d.support.gold) {
-          let g = d.support.gold;
+        const sv = this.supportVals(t);
+        if (d.support && sv.gold) {
+          let g = sv.gold;
           for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
             if (!dx && !dy) continue;
             const c = this.cell(t.x + dx, t.y + dy);
-            if (c && c.t === 'garden') g++;
+            if (c && c.t === 'garden') g += 1 + (sv.gardenAdd || 0);
           }
           bonus += g;
         }
@@ -2066,12 +2258,18 @@ BA.RENDER = (() => {
     }
     // 어둡게 + 하단 온기
     b.fillStyle = 'rgba(10,9,8,.42)'; b.fillRect(bx, by, bw, bh);
-    const warm = b.createRadialGradient(px(KEEP.x + 1), py(KEEP.y + 2), cs, px(KEEP.x + 1), py(KEEP.y + 2), cs * 9);
-    warm.addColorStop(0, 'rgba(255,140,60,.10)'); warm.addColorStop(1, 'rgba(0,0,0,0)');
+    const warm = b.createLinearGradient(0, py(KEEP.y) - cs * 3, 0, py(KEEP.y) + cs * 2);
+    warm.addColorStop(0, 'rgba(255,140,60,0)'); warm.addColorStop(1, 'rgba(255,140,60,.09)');
     b.fillStyle = warm; b.fillRect(bx, by, bw, bh);
-    const vig = b.createRadialGradient(px(COLS / 2), py(ROWS / 2), cs * 2, px(COLS / 2), py(ROWS / 2), cs * 7.5);
-    vig.addColorStop(0, 'rgba(0,0,0,0)'); vig.addColorStop(1, 'rgba(0,0,0,.6)');
-    b.fillStyle = vig; b.fillRect(bx, by, bw, bh);
+    // 가장자리만 어둡게 (원형 seam 없이)
+    const ev = b.createLinearGradient(0, by, 0, by + bh);
+    ev.addColorStop(0, 'rgba(0,0,0,.34)'); ev.addColorStop(.22, 'rgba(0,0,0,0)');
+    ev.addColorStop(.8, 'rgba(0,0,0,0)'); ev.addColorStop(1, 'rgba(0,0,0,.4)');
+    b.fillStyle = ev; b.fillRect(bx, by, bw, bh);
+    const eh = b.createLinearGradient(bx, 0, bx + bw, 0);
+    eh.addColorStop(0, 'rgba(0,0,0,.3)'); eh.addColorStop(.18, 'rgba(0,0,0,0)');
+    eh.addColorStop(.82, 'rgba(0,0,0,0)'); eh.addColorStop(1, 'rgba(0,0,0,.3)');
+    b.fillStyle = eh; b.fillRect(bx, by, bw, bh);
     b.restore();
     // 셀 눈금 · 개별 음영
     for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
@@ -2088,16 +2286,7 @@ BA.RENDER = (() => {
     drawRoads(b, game);
     // 성채
     drawKeep(b, game);
-    // 함정
-    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
-      const c = game.grid[y][x];
-      if (c.trap) drawTrap(b, c);
-    }
-    // 구조물/탑
-    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
-      const c = game.grid[y][x];
-      if (c.tower) drawTowerSprite(b, c.tower);
-    }
+
     // 보드 테두리
     b.strokeStyle = 'rgba(201,162,39,.35)'; b.lineWidth = 2;
     b.strokeRect(ox - 3, oy - 3, cs * COLS + 6, cs * ROWS + 6);
@@ -2202,6 +2391,17 @@ BA.RENDER = (() => {
     for (let i = 1; i < pts.length; i++) b.lineTo(pts[i].x, pts[i].y);
   }
 
+  function drawTraps(game) {
+    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+      const c = game.grid[y][x];
+      if (c.trap) drawTrap(ctx, c);
+    }
+  }
+  function drawTowers(game) {
+    const list = [...game.towers].sort((a, b) => (a.y - b.y) || (a.x - b.x));
+    for (const t of list) drawTowerSprite(ctx, t);
+  }
+
   function drawTrap(b, c) {
     const x = px(c.x) + cs / 2, y = py(c.y) + cs / 2;
     const im = IMG[D.TOWERS[c.trap.id].art];
@@ -2220,19 +2420,41 @@ BA.RENDER = (() => {
     const x = px(t.x), y = py(t.y);
     if (im) {
       b.save();
-      const s = cs * (def.kind === 'building' ? 1.16 : 1.42);
+      const s = cs * (def.kind === 'building' ? 1.26 : 1.58);
       b.globalAlpha = t.disabledT > 0 ? 0.55 : 1;
       // 은은한 빛무리 (바닥과 분리)
       const tg = b.createRadialGradient(x + cs / 2, y + cs * 0.6, 1, x + cs / 2, y + cs * 0.6, cs * 0.7);
-      tg.addColorStop(0, 'rgba(255,180,100,.16)'); tg.addColorStop(1, 'rgba(255,150,60,0)');
+      tg.addColorStop(0, 'rgba(255,180,100,.10)'); tg.addColorStop(1, 'rgba(255,150,60,0)');
       b.fillStyle = tg; b.beginPath(); b.arc(x + cs / 2, y + cs * 0.6, cs * 0.7, 0, 7); b.fill();
       // 받침 그림자
       b.fillStyle = 'rgba(0,0,0,.45)';
       b.beginPath(); b.ellipse(x + cs / 2, y + cs * 0.86, cs * 0.33, cs * 0.12, 0, 0, 7); b.fill();
       b.filter = 'brightness(1.2) contrast(1.04)';
-      b.drawImage(im, x + cs / 2 - s / 2, y + cs - s * 0.9, s, s);
+      const recoil = t.recoil ? t.recoil * cs * 0.05 : 0;
+      b.drawImage(im, x + cs / 2 - s / 2, y + cs - s * 0.86 + recoil, s, s);
       b.filter = 'none';
+      // 발사 섬광
+      if (t.muzzle > 0) {
+        const mx = x + cs / 2, my = y + cs * 0.22 + recoil;
+        const mg = b.createRadialGradient(mx, my, 1, mx, my, cs * 0.34);
+        mg.addColorStop(0, 'rgba(255,235,170,.85)');
+        mg.addColorStop(.4, 'rgba(255,170,70,.35)');
+        mg.addColorStop(1, 'rgba(255,120,30,0)');
+        b.fillStyle = mg;
+        b.beginPath(); b.arc(mx, my, cs * 0.34, 0, 7); b.fill();
+      }
       b.restore();
+    }
+    // 각성 오라
+    if (t.aw != null) {
+      const ax = x + cs / 2, ay = y + cs * 0.62;
+      const ag = b.createRadialGradient(ax, ay, cs * 0.1, ax, ay, cs * 0.72);
+      ag.addColorStop(0, 'rgba(255,215,120,.20)');
+      ag.addColorStop(1, 'rgba(255,170,60,0)');
+      b.fillStyle = ag;
+      b.beginPath(); b.arc(ax, ay, cs * 0.72, 0, 7); b.fill();
+      b.strokeStyle = 'rgba(255,215,120,.55)'; b.lineWidth = 1.4;
+      b.beginPath(); b.arc(ax, ay, cs * 0.5, 0, 7); b.stroke();
     }
     // 강화 표시
     if (t.lv > 0) {
@@ -2262,6 +2484,8 @@ BA.RENDER = (() => {
 
     drawHighlights(game, ui);
     drawPreviewPath(game, ui);
+    drawTraps(game);
+    drawTowers(game);
 
     // 선택된 탑 사거리
     if (ui.selTower) {
@@ -2365,6 +2589,7 @@ BA.RENDER = (() => {
   function drawRange(cx, cy, r, color, fill) {
     const x = px(cx), y = py(cy), R = r * cs;
     ctx.save();
+    ctx.beginPath(); ctx.rect(ox, oy, cs * COLS, cs * ROWS); ctx.clip();
     if (fill) {
       const g = ctx.createRadialGradient(x, y, R * 0.2, x, y, R);
       g.addColorStop(0, color.replace(/[\d.]+\)$/, '0.06)'));
@@ -2673,12 +2898,25 @@ BA.RENDER = (() => {
         }
         case 'frostRing': {
           const x = px(f.x), y = py(f.y);
+          const R = cs * f.r * (0.55 + k * 0.55);
           ctx.save();
-          ctx.globalAlpha = (1 - k) * 0.7;
-          ctx.strokeStyle = '#9fe0ff'; ctx.lineWidth = 2.5;
-          ctx.beginPath(); ctx.arc(x, y, cs * f.r * (0.3 + k * 0.8), 0, 7); ctx.stroke();
-          ctx.fillStyle = 'rgba(120,200,255,.12)';
-          ctx.beginPath(); ctx.arc(x, y, cs * f.r * (0.3 + k * 0.8), 0, 7); ctx.fill();
+          ctx.globalAlpha = (1 - k) * 0.5;
+          const fg = ctx.createRadialGradient(x, y, R * 0.55, x, y, R);
+          fg.addColorStop(0, 'rgba(120,200,255,0)');
+          fg.addColorStop(.7, 'rgba(150,220,255,.20)');
+          fg.addColorStop(1, 'rgba(190,235,255,0)');
+          ctx.fillStyle = fg;
+          ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.fill();
+          ctx.strokeStyle = 'rgba(200,240,255,.5)'; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.stroke();
+          // 서리 결정 파편
+          const ps = parts(f, 10, .6, Math.round(f.x * 11 + f.y * 7) + 5);
+          ctx.strokeStyle = 'rgba(220,245,255,.75)'; ctx.lineWidth = 1.6;
+          for (const pp of ps) {
+            const a = pp.a, r2 = R * (0.72 + (1 - k) * 0.28);
+            const sx2 = x + Math.cos(a) * r2, sy2 = y + Math.sin(a) * r2;
+            ctx.beginPath(); ctx.moveTo(sx2, sy2); ctx.lineTo(sx2 + Math.cos(a) * 5, sy2 + Math.sin(a) * 5); ctx.stroke();
+          }
           ctx.restore();
           break;
         }
@@ -2894,6 +3132,7 @@ BA.UI = (() => {
     R.resize();
     renderOffers(); renderHud(true); syncSide(); renderWaveStrip();
     toast(`성채 ${game.seed} · ${asc ? '승천 ' + asc : '기본'} 난이도`);
+    if (meta.runs <= 1) setTimeout(() => showFirstRun(), 400);
   }
 
   /* ============================================================
@@ -2914,6 +3153,10 @@ BA.UI = (() => {
         : keepRatio > .25 ? 'linear-gradient(180deg,#e0b24a,#a8791c)' : 'linear-gradient(180deg,#d8604a,#8f2f26)';
       hudCache.hp = game.keepHP; hudCache.km = game.keepMax;
     }
+    const ascEl = $('#hudAsc');
+    if (game.ascension > 0) { ascEl.textContent = '승천 ' + game.ascension; ascEl.classList.add('show'); }
+    else ascEl.classList.remove('show');
+    $('#pauseOverlay').classList.toggle('show', !!game.paused && game.state === 'battle');
     if (hudCache.gold !== game.gold) { $('#goldTxt').textContent = game.gold; hudCache.gold = game.gold; }
     if (hudCache.state !== game.state) {
       hudCache.state = game.state;
@@ -2923,6 +3166,22 @@ BA.UI = (() => {
     // 웨이브 칩
     const chip = $('#waveChip');
     chip.classList.remove('show');
+    // 보드 위/아래 여백에 따라 오버레이 표시
+    const L = R.layout;
+    const topGap = L.oy, botGap = L.H - (L.oy + D.ROWS * L.cs);
+    const bi = $('#boardInfo');
+    if (bi) bi.style.display = botGap > 30 ? 'flex' : 'none';
+    const ws = $('#waveStrip');
+    if (ws && topGap <= 34) ws.classList.add('hide');
+    // 보스 체력바
+    const bb = $('#bossBar');
+    const boss = game.enemies.filter(e => e.def.boss).sort((a, b) => b.maxHp - a.maxHp)[0];
+    if (boss) {
+      bb.classList.add('show');
+      if (hudCache.boss !== boss.uid) { $('#bbName').textContent = boss.def.name; hudCache.boss = boss.uid; }
+      $('#bbFill').style.width = Math.max(0, (boss.hp / boss.maxHp) * 100) + '%';
+      $('#bbHp').textContent = `${Math.max(0, Math.round(boss.hp))} / ${Math.round(boss.maxHp)}`;
+    } else { bb.classList.remove('show'); hudCache.boss = 0; }
   }
 
   function renderHud() { hudCache = {}; syncHud(); }
@@ -3073,7 +3332,17 @@ BA.UI = (() => {
         cancel.onclick = () => cancelPlace();
         actions.appendChild(cancel);
       } else {
-        hint.innerHTML = `<b>${pendingCard.name}</b> — 배치할 칸을 탭하라. ${pendingCard.kind === 'trap' ? '길 위에만' : pendingCard.kind === 'road' ? '침공로 끝에' : '지어진 땅 옆에'}`;
+        const d = D.TOWERS[pendingCard.id];
+        let stat = '';
+        if (d) {
+          if (d.dmg) stat += `피해 ${d.dmg} · `;
+          if (d.range) stat += `사거리 ${d.range} · `;
+          if (d.interval && d.kind === 'tower') stat += `주기 ${d.interval}초 · `;
+          if (d.support && d.support.dmg) stat += `인접 피해 +${Math.round(d.support.dmg * 100)}% · `;
+          if (d.build && d.build.goldNow) stat += `즉시 +${d.build.goldNow}◆ · `;
+        }
+        const where = pendingCard.kind === 'trap' ? '길 위에만' : pendingCard.kind === 'road' ? '침공로 끝에' : '지어진 땅 옆에';
+        hint.innerHTML = `<b>${pendingCard.name}</b> — ${where} 놓는다.<br><span style="color:var(--dim)">${stat.replace(/ · $/, '')}</span>`;
         const cancel = el('button', 'btn slim', '취소');
         cancel.onclick = () => cancelPlace();
         actions.appendChild(cancel);
@@ -3127,7 +3396,14 @@ BA.UI = (() => {
     game.startWave();
     R.invalidate(); R.resize();
     renderOffers(); renderHud(true);
-    toast(info.boss ? '보스의 침공이 시작된다' : `${game.wave + 1}번째 침공`);
+    if (info.boss) {
+      const bossId = info.comp.find(g => D.ENEMIES[g.id].boss).id;
+      banner(D.ENEMIES[bossId].name, 'BOSS — ' + (game.wave + 1) + ' WAVE');
+      A.boss();
+    } else {
+      banner(`${game.wave + 1} WAVE`, D.ACTS[Math.min(game.act, 2)].name);
+      A.waveStart();
+    }
   }
 
   /* ============================================================
@@ -3189,8 +3465,9 @@ BA.UI = (() => {
     const d = D.TOWERS[t.defId];
     const st = game.towerStats(t);
     $('#tsArt').style.backgroundImage = `url(${assetUrl(d.art)})`;
-    $('#tsName').innerHTML = `${d.name}<span class="lv">${t.lv ? 'Lv.' + t.lv : '기본'}</span>`;
-    $('#tsRole').textContent = `${d.role} · ${d.note || ''}`;
+    $('#tsName').innerHTML = `${d.name}<span class="lv">${t.lv ? 'Lv.' + t.lv : '기본'}</span>${t.aw != null ? '<span class="lv" style="background:linear-gradient(180deg,#ffeeb8,#c99a2a)">각성</span>' : ''}`;
+    const awName = t.aw != null && D.AWAKEN[t.defId] ? ' · 각성: ' + D.AWAKEN[t.defId][t.aw].n : '';
+    $('#tsRole').textContent = `${d.role}${awName} · ${d.note || ''}`;
     const dps = st.interval > 0 && st.dmg > 0 ? (st.dmg / st.interval) : 0;
     const stats = [];
     if (d.support) {
@@ -3229,8 +3506,21 @@ BA.UI = (() => {
       up.disabled = game.gold < cost;
       up.onclick = () => { if (game.upgrade(t)) { A.upgrade(); openSheet(t); renderHud(true); R.invalidate(); } };
       acts.appendChild(up);
+    } else if (t.aw == null && D.AWAKEN[t.defId]) {
+      const aw = D.AWAKEN[t.defId];
+      const costAw = game.awakenCost(t);
+      aw.forEach((a, i) => {
+        const b = el('button', 'btn ' + (i === 0 ? 'primary' : 'ghost'), `각성 · ${a.n}`);
+        b.title = a.d + ` (${costAw}◆)`;
+        b.disabled = game.gold < costAw;
+        b.onclick = () => { if (game.awaken(t, i)) { A.upgrade(); openSheet(t); renderHud(true); } };
+        acts.appendChild(b);
+      });
+      const hint = el('div', 'ts-aw');
+      hint.textContent = `${aw[0].n}: ${aw[0].d} · ${aw[1].n}: ${aw[1].d} · 비용 ${costAw}◆`;
+      $('#tsBuffs').appendChild(hint);
     } else {
-      const max = el('button', 'btn', '최대 강화');
+      const max = el('button', 'btn', t.aw != null ? '각성 완료' : '최대 강화');
       max.disabled = true; acts.appendChild(max);
     }
     const sell = el('button', 'btn ghost', `판매 +${game.sellValue(t)}◆`);
@@ -3287,6 +3577,14 @@ BA.UI = (() => {
     }
   }
 
+  function banner(main, sub) {
+    const b = $('#banner');
+    b.innerHTML = `<div class="b1">${main}</div>${sub ? `<div class="b2">${sub}</div>` : ''}`;
+    b.classList.remove('show');
+    void b.offsetWidth;
+    b.classList.add('show');
+  }
+
   function toast(txt, cls) {
     const host = $('#toasts');
     const t = el('div', 'toast' + (cls ? ' ' + cls : ''), txt);
@@ -3295,6 +3593,7 @@ BA.UI = (() => {
   }
 
   function openModal(html, cls) {
+    if (game && game.state === 'battle' && !game.paused) { game.paused = true; game._autoPaused = true; }
     const layer = $('#modalLayer');
     layer.innerHTML = '';
     const m = el('div', 'modal' + (cls ? ' ' + cls : ''), html);
@@ -3302,7 +3601,10 @@ BA.UI = (() => {
     layer.classList.add('open');
     return m;
   }
-  function closeModal() { const l = $('#modalLayer'); l.classList.remove('open'); l.innerHTML = ''; }
+  function closeModal() {
+    const l = $('#modalLayer'); l.classList.remove('open'); l.innerHTML = '';
+    if (game && game._autoPaused) { game.paused = false; game._autoPaused = false; }
+  }
 
   function showRelicChoice() {
     if (!game || !game.actOffer) return;
@@ -3452,7 +3754,7 @@ BA.UI = (() => {
   }
 
   function showSettings() {
-    const m = openModal(`<h2>설정</h2><div class="sub">성채의 설계자 · v1.0</div>
+    const m = openModal(`<h2>설정</h2><div class="sub">성채의 설계자 · v1.1.0</div>
       <div class="set-row"><div><div class="lbl">효과음</div><div class="hint">WebAudio로 합성한 타격·폭발·종소리</div></div>
         <button class="switch ${meta.sound ? 'on' : ''}" id="swSound"></button></div>
       <div class="set-row"><div><div class="lbl">기록 초기화</div><div class="hint">업적·도감·최고 점수·승천 해금을 지운다</div></div>
@@ -3482,6 +3784,18 @@ BA.UI = (() => {
       </div>
       <div class="close-row"><button class="btn" id="hclose">알겠다</button></div>`);
     $('#hclose').onclick = closeModal;
+  }
+
+  function showFirstRun() {
+    const m = openModal(`<h2>첫 성채</h2>
+      <div class="sub">세 가지만 기억하면 된다.</div>
+      <div class="help-steps">
+        <div class="help-step"><span class="n">1</span><div><b>카드를 골라 땅에 놓는다.</b> 매 웨이브 사이 3장 중 1장을 무료로 배치한다.</div></div>
+        <div class="help-step"><span class="n">2</span><div><b>길은 침공로 끝에서만 자란다.</b> 길이 길수록 적이 오래 맞는다. 칸을 탭하면 새 경로가 미리 보인다.</div></div>
+        <div class="help-step"><span class="n">3</span><div><b>골드로 탑을 키운다.</b> 탑을 눌러 3단 강화, 그다음 각성. 성채 체력 0이면 끝.</div></div>
+      </div>
+      <div class="close-row"><button class="btn primary" id="frGo">성벽을 세우자</button></div>`);
+    m.querySelector('#frGo').onclick = closeModal;
   }
 
   function showSeed() {
@@ -3564,7 +3878,7 @@ BA.UI = (() => {
   }
 
   document.addEventListener('DOMContentLoaded', boot);
-  return { boot, get game() { return game; }, startGame, showCodex, showAch, showHelp };
+  return { boot, get game() { return game; }, get debugUi() { return ui; }, startGame, showCodex, showAch, showHelp };
 })();
 
 </script>
