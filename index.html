@@ -5010,6 +5010,7 @@ BA.UI = (() => {
         <span class="bi">처치 <b>${game.totalKills}</b></span>
         <span class="bi">유물 <b>${relics}</b></span>`
         + (game.legendCount && game.legendCount() ? `<span class="bi">전설 <b>${game.legendCount()}</b></span>` : '')
+        + ((game.setStates && game.setStates().filter(x => x.on2).length) ? `<span class="bi">세트 <b>${game.setStates().filter(x => x.on2).length}</b></span>` : '')
         + ((game.syn && game.syn.onN) ? `<span class="bi">편성 <b>${game.syn.onN}</b></span>` : '');
     }
     const rel = $('#sideRelics');
@@ -6023,7 +6024,7 @@ BA.UI = (() => {
   function showSettings() {
     const endBest = (meta.endless && meta.endless.best) || 0;
     const dailyToday = (meta.daily && meta.daily.key === dailyInfo().key) ? meta.daily.best : 0;
-    const m = openModal(`<h2>설정</h2><div class="sub">성채의 설계자 · v4.4.0</div>
+    const m = openModal(`<h2>설정</h2><div class="sub">성채의 설계자 · v4.4.1</div>
       <div class="set-stats">
         <div><div class="lbl">런</div><div class="v">${meta.runs || 0}</div></div>
         <div><div class="lbl">누적 처치</div><div class="v">${(meta.kills || 0).toLocaleString()}</div></div>
