@@ -368,7 +368,7 @@ b,strong{font-weight:700}
   border-top:1px solid var(--line-2);border-radius:14px 14px 0 0;
   padding:10px 12px calc(12px + env(safe-area-inset-bottom));
   box-shadow:0 -12px 40px rgba(0,0,0,.7);
-  max-height:70%;overflow-y:auto;
+  max-height:64%;overflow-y:auto;
 }
 .tower-sheet.open{transform:translateY(0)}
 .ts-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
@@ -390,7 +390,8 @@ b,strong{font-weight:700}
 .ts-actions .btn{min-width:0}
 .ts-actions .btn{flex:1;padding:9px 6px;font-size:13px}
 .ts-actions .prio{flex:0 0 auto;font-size:12px;padding:9px 10px}
-.ts-actions .btn.aw{font-size:12px;padding:9px 4px;white-space:nowrap;letter-spacing:0}
+.ts-actions .btn.aw{font-size:11.5px;padding:9px 3px;white-space:nowrap;letter-spacing:-.02em}
+.ts-actions .btn.aw.cur{opacity:.75}
 
 /* ============================================================
    모달
@@ -4547,10 +4548,10 @@ BA.UI = (() => {
       const rc = game.reswitchCost(t);
       aw.forEach((a, i) => {
         if (i === t.aw) {
-          const on = el('button', 'btn aw', `각성 ${a.n}`);
+          const on = el('button', 'btn aw cur', `✓ ${a.n}`);
           on.disabled = true; acts.appendChild(on);
         } else {
-          const sw = el('button', 'btn ghost aw', `전환 ${a.n} <span class="cost">${rc}◆</span>`);
+          const sw = el('button', 'btn ghost aw', `${a.n} <span class="cost">${rc}◆</span>`);
           sw.title = a.d;
           sw.disabled = game.gold < rc;
           sw.onclick = () => { if (game.reswitch(t, i)) { A.awaken(); openSheet(t); renderHud(true); R.invalidate(); } };
@@ -5080,7 +5081,7 @@ BA.UI = (() => {
   function showSettings() {
     const endBest = (meta.endless && meta.endless.best) || 0;
     const dailyToday = (meta.daily && meta.daily.key === dailyInfo().key) ? meta.daily.best : 0;
-    const m = openModal(`<h2>설정</h2><div class="sub">성채의 설계자 · v3.3.0</div>
+    const m = openModal(`<h2>설정</h2><div class="sub">성채의 설계자 · v3.4.0</div>
       <div class="set-stats">
         <div><div class="lbl">런</div><div class="v">${meta.runs || 0}</div></div>
         <div><div class="lbl">누적 처치</div><div class="v">${(meta.kills || 0).toLocaleString()}</div></div>
