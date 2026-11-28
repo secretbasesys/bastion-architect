@@ -230,6 +230,24 @@ b,strong{font-weight:700}
   position:absolute;left:0;right:0;top:38%;z-index:4;text-align:center;pointer-events:none;opacity:0;
 }
 .banner.show{animation:bannerIn 2.2s ease forwards}
+.boss-intro{
+  position:absolute;left:50%;top:32%;transform:translate(-50%,-50%) scale(.92);z-index:6;
+  display:none;align-items:center;gap:10px;padding:8px 14px 8px 8px;border-radius:12px;
+  background:linear-gradient(160deg,rgba(38,14,10,.96),rgba(12,6,6,.94));
+  border:1px solid rgba(224,96,74,.6);
+  box-shadow:0 12px 40px rgba(0,0,0,.7),0 0 32px rgba(200,60,30,.25);
+  pointer-events:none;width:min(340px,92%);
+}
+.boss-intro.show{display:flex;animation:bossIntro 2.6s ease forwards}
+.boss-intro img{width:64px;height:64px;object-fit:contain;filter:drop-shadow(0 4px 8px #000);flex:0 0 auto}
+.boss-intro .bi-name{font-family:var(--serif);font-size:16px;font-weight:700;color:#ffd0bc;letter-spacing:.04em;text-shadow:0 0 14px rgba(220,80,50,.6)}
+.boss-intro .bi-tip{font-size:10.5px;color:#c8a090;margin-top:2px;line-height:1.35}
+@keyframes bossIntro{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.9)}
+  10%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  80%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(1.02)}
+}
 .banner .b1{font-family:var(--serif);font-size:clamp(20px,6vw,30px);font-weight:700;color:#f6ecd2;
   letter-spacing:.1em;text-shadow:0 2px 0 #000,0 0 26px rgba(255,170,70,.35)}
 .banner .b2{font-size:11px;letter-spacing:.3em;color:var(--brass);margin-top:4px;text-indent:.3em}
@@ -674,6 +692,10 @@ b,strong{font-weight:700}
           <div class="bb-track"><div class="bb-fill" id="bbFill"></div></div>
         </div>
         <div class="banner" id="banner"></div>
+        <div class="boss-intro" id="bossIntro">
+          <img id="biArt" alt="">
+          <div class="bi-info"><div class="bi-name" id="biName"></div><div class="bi-tip" id="biTip"></div></div>
+        </div>
         <canvas id="board"></canvas>
         <div class="wave-chip" id="waveChip"></div>
         <div class="board-info" id="boardInfo"></div>
@@ -1047,26 +1069,26 @@ BA.DATA = (() => {
     boss_gatekeeper: {
       id: 'boss_gatekeeper', art: 'boss_gatekeeper', name: '성문 파수꾼', hp: 1950, spd: 0.42, armor: 12, bounty: 30, dmg: 7, size: 1.25,
       boss: true, shieldCycle: { every: 8, dur: 3 },
-      phase2: { at: 0.5, title: '성문 파괴자', spd: 1.3, dmg: 3, shieldEvery: 5 },
+      phase2: { at: 0.5, title: '성문 파괴자', spd: 1.3, dmg: 3, shieldEvery: 5 }, tip: '방패가 올라오면 피해 절반 — 발리스타·관통으로 뚫어라.',
       desc: '8초마다 방패를 올려 3초간 피해를 절반으로 줄인다. 체력 반에서 성문을 부순다.',
     },
     boss_hierarch: {
       id: 'boss_hierarch', art: 'boss_hierarch', name: '역병 대주교', hp: 3300, spd: 0.4, armor: 8, bounty: 40, dmg: 8, size: 1.3,
       boss: true, summon: { every: 9, id: 'skeleton', n: 2 }, curse: { every: 12, dur: 5 },
-      phase2: { at: 0.55, title: '역병 대성체', spd: 1.15, dmg: 2, summonEvery: 6, summonN: 3, curseEvery: 8 },
+      phase2: { at: 0.55, title: '역병 대성체', spd: 1.15, dmg: 2, summonEvery: 6, summonN: 3, curseEvery: 8 }, tip: '해골을 계속 부른다 — 재생은 독으로 막고 광역으로 쓸어라.',
       desc: '해골을 소환하고, 12초마다 탑의 공격 속도를 30% 늦춘다. 반쯤 죽으면 성체가 되어 더 자주 부른다.',
     },
     boss_wyrm: {
       id: 'boss_wyrm', art: 'boss_wyrm', name: '성채를 삼키는 고룡', hp: 5200, spd: 0.34, armor: 14, bounty: 60, dmg: 10, size: 1.45,
       boss: true, breath: { every: 7, dur: 2.4, radius: 1.6 },
-      phase2: { at: 0.5, title: '불꽃의 고룡', spd: 1.25, dmg: 3, breathEvery: 5 },
+      phase2: { at: 0.5, title: '불꽃의 고룡', spd: 1.25, dmg: 3, breathEvery: 5 }, tip: '숨결 반경 1.6칸 밖에 탑을 세워라. 체력 반에서 날개가 돋는다.',
       desc: '7초마다 화염 숨결로 탑을 불태운다. 체력 반에서 날개를 펼쳐 더 빠르게 숨을 뿜는다.',
     },
     boss_abyss: {
       id: 'boss_abyss', art: 'boss_abyss', name: '심연의 대공', hp: 8200, spd: 0.36, armor: 16, bounty: 90, dmg: 12, size: 1.5,
       boss: true, voidPulse: { every: 10, dur: 2.2, radius: 2.6 },
       summon: { every: 12, id: 'wraith', n: 2 },
-      phase2: { at: 0.5, title: '심연 그 자체', spd: 1.18, dmg: 4, voidEvery: 7, summonEvery: 8 },
+      phase2: { at: 0.5, title: '심연 그 자체', spd: 1.18, dmg: 4, voidEvery: 7, summonEvery: 8 }, tip: '심연 파동은 탑을 침묵시킨다 — 탑을 흩어 세워라.',
       desc: '10초마다 심연 파동으로 탑을 침묵시키고 망령을 부른다. 체력 반에서 심연이 깨어난다.',
     },
   };
@@ -1896,6 +1918,7 @@ BA.ENGINE = (() => {
       comp.forEach(g => { if (!this._seen.has(g.id)) { this._seen.add(g.id); fresh.push(g.id); } });
       fresh.forEach(id => {
         const d = D.ENEMIES[id];
+        if (d.boss) return; // 보스는 인트로 카드가 설명한다
         this.notes.push({ type: 'newfoe', id, name: d.name, desc: d.desc || '' });
       });
       this.waveTotal = this.spawnQ.length;
@@ -4394,7 +4417,7 @@ BA.UI = (() => {
     renderOffers(); renderHud(true);
     if (info.boss) {
       const bossId = info.comp.find(g => D.ENEMIES[g.id].boss).id;
-      banner(D.ENEMIES[bossId].name, 'BOSS — ' + (game.wave + 1) + ' WAVE');
+      showBossIntro(D.ENEMIES[bossId], 'BOSS · ' + (game.wave + 1) + ' WAVE');
       A.boss();
     } else {
       banner(`${game.wave + 1} WAVE`, D.ACTS[Math.min(game.act, 3)].name);
@@ -4616,6 +4639,19 @@ BA.UI = (() => {
     b.classList.remove('show');
     void b.offsetWidth;
     b.classList.add('show');
+  }
+
+  function showBossIntro(d, sub) {
+    const box = $('#bossIntro');
+    if (!box) return;
+    $('#biArt').src = assetUrl(d.art);
+    $('#biName').textContent = d.name;
+    $('#biTip').textContent = (sub ? sub + ' — ' : '') + (d.tip || d.desc || '');
+    box.classList.remove('show');
+    void box.offsetWidth;
+    box.classList.add('show');
+    clearTimeout(showBossIntro._t);
+    showBossIntro._t = setTimeout(() => box.classList.remove('show'), 2600);
   }
 
   function toast(txt, cls) {
@@ -5044,7 +5080,7 @@ BA.UI = (() => {
   function showSettings() {
     const endBest = (meta.endless && meta.endless.best) || 0;
     const dailyToday = (meta.daily && meta.daily.key === dailyInfo().key) ? meta.daily.best : 0;
-    const m = openModal(`<h2>설정</h2><div class="sub">성채의 설계자 · v3.1.0</div>
+    const m = openModal(`<h2>설정</h2><div class="sub">성채의 설계자 · v3.2.0</div>
       <div class="set-stats">
         <div><div class="lbl">런</div><div class="v">${meta.runs || 0}</div></div>
         <div><div class="lbl">누적 처치</div><div class="v">${(meta.kills || 0).toLocaleString()}</div></div>
