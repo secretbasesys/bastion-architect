@@ -792,6 +792,13 @@ b,strong{font-weight:700}
   .btn.skill .sk-ic{font-size:12px}
 }
 
+/* ===== v4.8 데스크톱 탑 시트 폭 제한 ===== */
+@media (min-width:900px){
+  .tower-sheet{left:50%;right:auto;width:min(760px,92%);bottom:16px;border-radius:14px;
+    border:1px solid rgba(201,162,39,.28);transform:translate(-50%,112%)}
+  .tower-sheet.open{transform:translate(-50%,0)}
+}
+
 </style>
 </head>
 <body>
@@ -1504,6 +1511,8 @@ BA.DATA = (() => {
     { id: 'frost20', name: '서리 왕국', desc: '감속 중인 적 20기를 동시에 만들었다.' },
     { id: 'splash5', name: '포격의 미학', desc: '한 발의 박격포로 5기를 맞혔다.' },
     { id: 'endless30', name: '끝없는 밤', desc: '무한 침공 30웨이브에 도달했다.' },
+    { id: 'endless45', name: '긴 밤의 끝', desc: '무한 침공 45웨이브에 도달했다.' },
+    { id: 'endless60', name: '성채는 잠들지 않는다', desc: '무한 침공 60웨이브에 도달했다.' },
     { id: 'rich', name: '황금 성채', desc: '골드 300을 모았다.' },
     { id: 'phase', name: '두 얼굴의 왕', desc: '2페이즈 보스를 처치했다.' },
     { id: 'syn3', name: '세 개의 맹약', desc: '시너지 3종을 동시에 켰다.' },
@@ -1586,6 +1595,7 @@ BA.ENGINE = (() => {
       this.ascension = opts.ascension || 0;
       this.endless = !!opts.endless;
       this.contracts = (opts.contracts || []).slice();
+      this.curve = Object.assign({ within: 0.66, end: 0.16, linear: 0.09 }, opts.curve || {});
       this.contractMul = this.contracts.reduce((a, id) => {
         const c = D.CONTRACTS.find(x => x.id === id); return a * (c ? c.score : 1);
       }, 1);
@@ -2304,11 +2314,16 @@ BA.ENGINE = (() => {
     }
 
     waveHP() {
-      const within = this.wave < 8 ? this.wave : 8 + (this.wave - 8) * 0.66;
+      const C = this.curve || { within: 0.66, end: 0.16, linear: 0.09 };
       const actMul = D.ACT_HP[Math.min(this.act, D.ACT_HP.length - 1)];
-      const endMul = this.wave >= 8 ? 1 + (this.wave - 7) * 0.16 : 1;
       const asc = 1 + this.ascension * 0.05;
       const con = this.hasContract('hp') ? 1.25 : 1;
+      // 무한 침공: 지수 대신 선형 성장 — 오래 버티는 것이 목표가 되도록
+      if (this.endless && this.wave >= 8) {
+        return Math.pow(D.WAVE_HP, 8) * 1.16 * actMul * (1 + C.linear * (this.wave - 8)) * asc * con;
+      }
+      const within = this.wave < 8 ? this.wave : 8 + (this.wave - 8) * C.within;
+      const endMul = this.wave >= 8 ? 1 + (this.wave - 7) * C.end : 1;
       return Math.pow(D.WAVE_HP, within) * actMul * endMul * asc * con;
     }
 
@@ -3096,6 +3111,12 @@ BA.ENGINE = (() => {
       if (this.waveLeaks === 0 && this.act === 0) { /* flawless는 막 전체 기준 */ }
 
       const wasBoss = !!this.waveComp().find(g => D.ENEMIES[g.id].boss);
+      if (this.endless) {
+        const w = this.wave + 1;
+        if (w >= 30) this.ach('endless30');
+        if (w >= 45) this.ach('endless45');
+        if (w >= 60) this.ach('endless60');
+      }
       if (wasBoss && this.waveLeaks === 0) this.ach('bossclean');
       if (wasBoss && this.actLeaks === 0) { this.ach('act1'); if (this.act === 0) this.ach('flawless'); }
       if (wasBoss && this.act === 3) this.ach('abyss');
@@ -3109,8 +3130,9 @@ BA.ENGINE = (() => {
       this._waveReport();
       this.notes.push({ type: 'waveclear', bonus, leaks: this.waveLeaks });
       if (wasBoss && this.endless) {
-        // 무한 침공의 보스는 막을 끝내지 않는다 — 다음 웨이브로
-        this.nextWave();
+        // 무한 침공의 보스는 막을 끝내지 않는다 — 5웨이브마다 유물 보상
+        const offer = this.endlessRelicOffer();
+        if (!offer) { this.gold += 50; this.goldEarned += 50; this.nextWave(); }
       } else if (wasBoss) {
         // 막 종료
         if (this.act === 0 && !this.stats.noLeakAct) { /* noop */ }
@@ -3245,6 +3267,24 @@ BA.ENGINE = (() => {
     }
 
     takeRelic(r) {
+      this._applyRelic(r);
+      this.afterRelic();
+    }
+    takeEndlessRelic(r) {
+      this._applyRelic(r);
+      this.endlessOffer = null;
+      this.stopShake();
+      this.nextWave();
+    }
+    endlessRelicOffer() {
+      const pool = D.RELICS.filter(r => !this.relics.includes(r.id));
+      if (!pool.length) return null;
+      this.endlessOffer = this._relicOffers();
+      this.state = 'endlessclear';
+      this.notes.push({ type: 'endlessclear' });
+      return this.endlessOffer;
+    }
+    _applyRelic(r) {
       this.relics.push(r.id);
       if (r.fx && r.fx.keepHP) {
         this.keepMax += r.fx.keepHP;
@@ -3269,7 +3309,6 @@ BA.ENGINE = (() => {
       const on3 = states.filter(x => x.on3).length;
       if (on3 >= 1) this.ach('set1');
       if (on2 >= 2) this.ach('set2');
-      this.afterRelic();
     }
 
     afterRelic() {
@@ -5085,7 +5124,7 @@ BA.UI = (() => {
         sideT += dt;
         if (sideT > 0.3) { sideT = 0; syncSide(); }
         sheetT += dt;
-        if (sheetT > 0.22) { sheetT = 0; syncSheetCombat(); syncSkillBtn(); }
+        if (sheetT > 0.22) { sheetT = 0; syncSheetCombat(); syncSkillBtn(); syncEndlessGuard(); }
       }
       requestAnimationFrame(step);
     };
@@ -5314,6 +5353,13 @@ BA.UI = (() => {
     return { id, kind: d.kind, name: d.name, role: d.role, desc: d.desc, art: d.art };
   }
 
+  /* 무한 보스 보상 창은 닫아도 다시 뜬다 — 상태 고립 방지 */
+  function syncEndlessGuard() {
+    if (!game || game.state !== 'endlessclear' || !game.endlessOffer) return;
+    const l = $('#modalLayer');
+    if (l && !l.classList.contains('open')) showEndlessRelic();
+  }
+
   function syncSkillBtn() {
     const b = document.getElementById('skillBtn');
     if (!b || !game || !game.castleSkill) return;
@@ -5377,7 +5423,7 @@ BA.UI = (() => {
       actions.appendChild(b);
       return;
     }
-    if (game.state === 'actclear' || game.state === 'victory' || game.state === 'defeat') return;
+    if (game.state === 'actclear' || game.state === 'endlessclear' || game.state === 'victory' || game.state === 'defeat') return;
 
     const used = game.offerUsed || !game.offers.length;
     if (game.offers.length) {
@@ -5745,6 +5791,8 @@ BA.UI = (() => {
         renderOffers();
       } else if (n.type === 'wavereport') {
         setTimeout(() => showWaveCard(n.report), 260);
+      } else if (n.type === 'endlessclear') {
+        setTimeout(() => showEndlessRelic(), 350);
       } else if (n.type === 'actclear') {
         setTimeout(() => showRelicChoice(), 350);
       } else if (n.type === 'victory') {
@@ -5971,6 +6019,34 @@ BA.UI = (() => {
       };
     });
     m.querySelector('#fusionClose').onclick = closeModal;
+  }
+
+  function showEndlessRelic() {
+    if (!game || !game.endlessOffer) return;
+    const w = game.wave + 1;
+    const m = openModal(`
+      <h2>무한 침공 ${w}웨이브</h2>
+      <div class="sub">보스를 쓰러뜨렸다 — 유물 하나를 골라 성채를 강화하라. 5웨이브마다 다시 온다.</div>
+      <div class="relic-choice" id="endlessList"></div>`, 'endless-modal');
+    const list = m.querySelector('#endlessList');
+    const relicSetOf = id => D.RELIC_SETS.find(st => st.relics.includes(id));
+    game.endlessOffer.forEach(r => {
+      const b = el('button', 'relic-card');
+      const st = relicSetOf(r.id);
+      const have = st ? st.relics.filter(x => game.relics.includes(x)).length : 0;
+      const setTag = st ? `<div class="rc-set">${st.name} · ${have}/3${have >= 1 ? ' — 2개부터 세트 효과' : ''}</div>` : '';
+      b.innerHTML = `<img src="${assetUrl(r.art)}" alt=""><div><div class="rc-name">${r.name}</div><div class="rc-desc">${r.desc}</div>${setTag}</div>`;
+      b.onclick = () => {
+        unlockCodex('relic', r.id);
+        game.takeEndlessRelic(r);
+        closeModal();
+        pendingCard = null; ui.preview = null;
+        R.invalidate(); renderOffers(); renderHud(true); syncSide();
+        A.upgrade();
+        toast(`무한 ${w}웨이브 — ${r.name}`);
+      };
+      list.appendChild(b);
+    });
   }
 
   function showShop() {
@@ -6430,7 +6506,7 @@ BA.UI = (() => {
   function showSettings() {
     const endBest = (meta.endless && meta.endless.best) || 0;
     const dailyToday = (meta.daily && meta.daily.key === dailyInfo().key) ? meta.daily.best : 0;
-    const m = openModal(`<h2>설정</h2><div class="sub">성채의 설계자 · v4.7.0</div>
+    const m = openModal(`<h2>설정</h2><div class="sub">성채의 설계자 · v4.8.0</div>
       <div class="set-stats">
         <div><div class="lbl">런</div><div class="v">${meta.runs || 0}</div></div>
         <div><div class="lbl">누적 처치</div><div class="v">${(meta.kills || 0).toLocaleString()}</div></div>
@@ -6606,7 +6682,7 @@ BA.UI = (() => {
     });
     window.addEventListener('keydown', e => {
       if (!game) return;
-      if (e.key === 'Escape') { closeModal(); closeSheet(); if (pendingCard) cancelPlace(); }
+      if (e.key === 'Escape') { if (game.state !== 'endlessclear') closeModal(); closeSheet(); if (pendingCard) cancelPlace(); }
       if (e.key === ' ' && game.state === 'draft') { e.preventDefault(); startWave(); }
       if ((e.key === 'q' || e.key === 'Q') && game.state === 'battle') {
         if (game.castSkill()) { A.skill(); renderOffers(); }
@@ -6618,7 +6694,7 @@ BA.UI = (() => {
       if (e.key === 'Enter' && pendingCard && ui.preview && ui.preview.ok) doPlace();
     });
     $('#modalLayer').addEventListener('pointerdown', e => {
-      if (e.target.id === 'modalLayer') closeModal();
+      if (e.target.id === 'modalLayer' && game.state !== 'endlessclear') closeModal();
     });
     // 일시정지 오버레이: 탭하면 재개 (오버레이가 독을 덮어 버튼을 못 누르는 문제 방지)
     const po = $('#pauseOverlay');
