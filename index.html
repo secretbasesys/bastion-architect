@@ -184,6 +184,7 @@ b,strong{font-weight:700}
 .hud-asc{display:none;font-size:10px;font-weight:700;color:#22190a;background:linear-gradient(180deg,#e8c66a,#b98f22);
   border-radius:5px;padding:2px 5px;letter-spacing:.02em;font-variant-numeric:tabular-nums}
 .hud-asc.show{display:block}
+.hud-asc.hud-con{background:linear-gradient(180deg,#b07cff,#5a2a9a);color:#f0e6ff;box-shadow:0 0 8px rgba(140,80,220,.3)}
 .pause-overlay{position:absolute;inset:0;z-index:20;display:none;align-items:center;justify-content:center;
   background:rgba(6,5,4,.62);backdrop-filter:blur(2px)}
 .pause-overlay.show{display:flex}
@@ -431,6 +432,8 @@ b,strong{font-weight:700}
 .et-rank{width:14px;text-align:center;color:var(--brass);font-weight:700;font-size:10px}
 .et-name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .et-row b{color:var(--brass-l);font-variant-numeric:tabular-nums}
+.end-contr{margin-top:8px;font-size:11.5px;color:#c8a8ff}
+.end-contr b{color:#e0c8ff}
 .end-relics{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
 .end-relics img{width:26px;height:26px;object-fit:contain;border-radius:5px;border:1px solid rgba(201,162,39,.22);background:#0d0a08}
 
@@ -570,6 +573,19 @@ b,strong{font-weight:700}
 @media (min-width:1200px){
   .card-art{aspect-ratio:3.1/1}
   .dock{max-width:820px}
+}
+
+/* 심연의 계약 */
+.con-grid{display:grid;grid-template-columns:1fr;gap:7px}
+.con-item{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:9px;text-align:left;
+  background:linear-gradient(170deg,#221b15,#14100d);border:1px solid rgba(201,162,39,.2)}
+.con-item:hover{border-color:rgba(201,162,39,.45)}
+.con-item.on{border-color:#b07cff;background:rgba(120,70,200,.14);box-shadow:0 0 0 1px rgba(176,124,255,.5) inset}
+.con-item .ci-name{font-family:var(--serif);font-size:14px;font-weight:700;color:var(--ivory)}
+.con-item .ci-desc{font-size:11px;color:var(--muted);line-height:1.35}
+.con-item .ci-score{margin-left:auto;font-size:12px;font-weight:700;color:#c8a8ff;font-variant-numeric:tabular-nums}
+.con-mul{display:flex;justify-content:space-between;align-items:center;margin:12px 0 2px;font-size:12px;color:var(--muted)}
+.con-mul b{font-family:var(--serif);font-size:18px;color:#c8a8ff}
 
 </style>
 </head>
@@ -613,6 +629,7 @@ b,strong{font-weight:700}
         </div>
         <div class="title-row">
           <button class="btn ghost" id="btn-daily">오늘의 도전</button>
+          <button class="btn ghost" id="btn-contract">계약</button>
           <button class="btn ghost" id="btn-codex">도감</button>
           <button class="btn ghost" id="btn-ach">업적</button>
           <button class="btn ghost" id="btn-endless">무한 기록</button>
@@ -621,7 +638,7 @@ b,strong{font-weight:700}
         </div>
       </div>
       <p class="title-best" id="titleBest"></p>
-      <p class="title-foot">4막 32웨이브 · 탑 14 · 적 18 · 보스 4 · 유물 15 · 지형 7 · 각성 28 · 시너지 4 · 2페이즈</p>
+      <p class="title-foot">4막 32웨이브 · 탑 14 · 적 18 · 보스 4 · 유물 15 · 계약 7 · 각성 28 · 시너지 4</p>
     </div>
   </section>
 
@@ -636,6 +653,7 @@ b,strong{font-weight:700}
         </div>
       </div>
       <div class="hud-asc" id="hudAsc"></div>
+      <div class="hud-asc hud-con" id="hudContract"></div>
       <div class="hud-mid">
         <div class="keep-bar"><div class="keep-fill" id="keepFill"></div><span id="keepTxt">20 / 20</span></div>
       </div>
@@ -1127,6 +1145,17 @@ BA.DATA = (() => {
     { id: 'relic_eye', name: '심연의 눈', art: 'relic_eye', desc: '땅에 숨은 적(땅굴꾼)도 탑이 겨냥한다.', fx: { seeStealth: true } },
   ];
 
+  /* ---------- 심연의 계약 (고난도 계약) ---------- */
+  const CONTRACTS = [
+    { id: 'hp', name: '굳은 살갗', desc: '적 체력 +25%', score: 1.25 },
+    { id: 'speed', name: '성급한 침공', desc: '적 이동 속도 +12%', score: 1.2 },
+    { id: 'gold', name: '빈 궤짝', desc: '시작 골드 -15, 웨이브 보너스 -1', score: 1.2 },
+    { id: 'keep', name: '금 간 성벽', desc: '성채 최대 체력 15', score: 1.3 },
+    { id: 'boss', name: '왕의 진노', desc: '보스 체력 +35%', score: 1.25 },
+    { id: 'draft', name: '인색한 손', desc: '카드 드로우 2장', score: 1.4 },
+    { id: 'fog', name: '짙은 안개', desc: '모든 탑 사거리 -8%', score: 1.15 },
+  ];
+
   /* ---------- 업적 ---------- */
   const ACHIEVEMENTS = [
     { id: 'act1', name: '첫 성벽', desc: '1막을 지켜냈다.' },
@@ -1149,9 +1178,10 @@ BA.DATA = (() => {
     { id: 'syn3', name: '세 개의 맹약', desc: '시너지 3종을 동시에 켰다.' },
     { id: 'shop10', name: '큰손', desc: '상점에서 10번 구매했다.' },
     { id: 'abyss', name: '심연의 끝', desc: '4막을 완주했다.' },
+    { id: 'contract', name: '계약자', desc: '계약 2개를 걸고 완주했다.' },
   ];
 
-  return { COLS, ROWS, KEEP, START_GOLD, TOWERS, DECK, ENEMIES, WAVES, ACTS, AWAKEN, AWAKEN_FX, TERRAIN, ACT_TERRAIN, SHOP_POOL,
+  return { COLS, ROWS, KEEP, START_GOLD, TOWERS, DECK, ENEMIES, WAVES, ACTS, AWAKEN, AWAKEN_FX, TERRAIN, ACT_TERRAIN, SHOP_POOL, CONTRACTS,
            WAVE_HP, ACT_HP, WAVE_SPD, RELICS, ACHIEVEMENTS };
 })();
 
@@ -1199,6 +1229,10 @@ BA.ENGINE = (() => {
       this.rng = mulberry32(hashSeed(this.seed));
       this.ascension = opts.ascension || 0;
       this.endless = !!opts.endless;
+      this.contracts = (opts.contracts || []).slice();
+      this.contractMul = this.contracts.reduce((a, id) => {
+        const c = D.CONTRACTS.find(x => x.id === id); return a * (c ? c.score : 1);
+      }, 1);
       this.gold = Math.max(30, D.START_GOLD - (this.ascension >= 7 ? (this.ascension - 6) * 4 : 0));
       this.keepMax = 20; this.keepHP = 20;
       this.act = 0; this.wave = 0;         // wave: 0..7
@@ -1223,6 +1257,7 @@ BA.ENGINE = (() => {
       this._rebuildGeom();
       this.plantTerrain(0);
       this._rebuildGeom();
+      this._applyContracts();
       this.drawOffers(true);
     }
 
@@ -1287,6 +1322,13 @@ BA.ENGINE = (() => {
         this.drawOffers(true);
         this.notes.push({ type: 'terrain', list: placed.map(p => p.id), act });
       }
+    }
+
+    hasContract(id) { return this.contracts.includes(id); }
+
+    _applyContracts() {
+      if (this.hasContract('keep')) { this.keepMax = 15; this.keepHP = 15; }
+      if (this.hasContract('gold')) this.gold = Math.max(10, this.gold - 15);
     }
 
     _setupStart() {
@@ -1364,7 +1406,8 @@ BA.ENGINE = (() => {
     /* ---------- 드로우 ---------- */
     drawOffers(free) {
       const r = this.rng;
-      const n = (this.relics.includes('relic_card') ? 4 : 3);
+      let n = this.hasContract('draft') ? 2 : 3;
+      if (this.relics.includes('relic_card')) n += 1;
       const pool = D.DECK.filter(c => c.w > 0);
       const pick = (filterFn) => {
         const p = pool.filter(filterFn);
@@ -1544,6 +1587,7 @@ BA.ENGINE = (() => {
     towerStats(t) {
       const d = D.TOWERS[t.defId];
       const rangeRelic = this.relics.includes('relic_range') ? 1.12 : 1;
+      const fogMul = this.hasContract('fog') ? 0.92 : 1;
       const fx = t.awFx || {};
       const sy = this.syn || {};
       const isGun = ['arrow', 'ballista', 'sniper', 'pierce'].includes(t.defId);
@@ -1552,7 +1596,7 @@ BA.ENGINE = (() => {
       const st = {
         dmg: (d.dmg || 0) * TOWER_UP_MUL[t.lv] * t.buffDmg * (fx.dmgMul || 1) * (sy.elem && isElem ? 1.15 : 1),
         interval: (d.interval || 1) / (TOWER_ASPD_MUL[t.lv] * t.buffAspd) * (fx.intMul || 1) / (sy.gun && isGun ? 1.08 : 1),
-        range: (d.range || 0) * TOWER_RANGE_MUL[t.lv] * rangeRelic * t.buffRange * (fx.rangeMul || 1),
+        range: (d.range || 0) * TOWER_RANGE_MUL[t.lv] * rangeRelic * t.buffRange * (fx.rangeMul || 1) * fogMul,
         splash: (d.splash || 0) * (fx.splashMul || 1) * (sy.siege && isSiege ? 1.15 : 1),
         knock: (d.knock || 0) * (1 + (fx.knockAdd || 0)) * (sy.siege && isSiege ? 1.5 : 1),
         chains: (d.chains || 0) + (t.lv >= 2 ? 1 : 0) + (fx.chainsAdd || 0),
@@ -1822,7 +1866,8 @@ BA.ENGINE = (() => {
       const actMul = D.ACT_HP[Math.min(this.act, D.ACT_HP.length - 1)];
       const endMul = this.wave >= 8 ? 1 + (this.wave - 7) * 0.55 : 1;
       const asc = 1 + this.ascension * 0.05;
-      return Math.pow(D.WAVE_HP, within) * actMul * endMul * asc;
+      const con = this.hasContract('hp') ? 1.25 : 1;
+      return Math.pow(D.WAVE_HP, within) * actMul * endMul * asc * con;
     }
 
     nextWaveInfo() {
@@ -1863,7 +1908,7 @@ BA.ENGINE = (() => {
 
     spawn(id) {
       const d = D.ENEMIES[id];
-      const hpMul = this.waveHP() * (d.boss ? 1 - this.ascension * 0.02 : 1);
+      const hpMul = this.waveHP() * (d.boss ? 1 - this.ascension * 0.02 : 1) * (d.boss && this.hasContract('boss') ? 1.35 : 1);
       const e = {
         uid: this.enemySeq++, id, def: d,
         hp: d.hp * hpMul, maxHp: d.hp * hpMul,
@@ -2078,7 +2123,7 @@ BA.ENGINE = (() => {
 
         // 이동
         const waveSpd = D.WAVE_SPD + (this.ascension >= 8 ? 0.004 * (this.ascension - 7) : 0);
-        let spd = d.spd * Math.pow(waveSpd, this.wave) * hpMul / hpMul;
+        let spd = d.spd * Math.pow(waveSpd, this.wave) * hpMul / hpMul * (this.hasContract('speed') ? 1.12 : 1);
         if (e.slowT > 0) spd *= (1 - e.slowMul * (1 - (d.slowResist || 0)));
         if (d.dash) {
           e.dashCd -= dt;
@@ -2477,6 +2522,7 @@ BA.ENGINE = (() => {
       // 보너스
       let bonus = 3 + Math.floor(this.wave / 2);
       if (this.waveLeaks === 0) bonus += 2;
+      if (this.hasContract('gold')) bonus = Math.max(1, bonus - 1);
       if (this.relics.includes('relic_interest')) bonus += Math.min(4, Math.floor(this.gold * 0.1));
       // 고대 제단: 웨이브마다 골드
       for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
@@ -2509,6 +2555,7 @@ BA.ENGINE = (() => {
       if (wasBoss && this.waveLeaks === 0) this.ach('bossclean');
       if (wasBoss && this.actLeaks === 0) { this.ach('act1'); if (this.act === 0) this.ach('flawless'); }
       if (wasBoss && this.act === 3) this.ach('abyss');
+      if (wasBoss && this.act === 3 && this.contracts.length >= 2) this.ach('contract');
 
       this.state = 'cleared';
       this.notes.push({ type: 'waveclear', bonus, leaks: this.waveLeaks });
@@ -2638,7 +2685,8 @@ BA.ENGINE = (() => {
 
     score() {
       const clearedWaves = this.act * 8 + this.wave;
-      return clearedWaves * 100 + this.totalKills * 5 + Math.round(this.keepHP) * 25 + Math.floor(this.gold * 0.5);
+      const base = clearedWaves * 100 + this.totalKills * 5 + Math.round(this.keepHP) * 25 + Math.floor(this.gold * 0.5);
+      return Math.round(base * (this.contractMul || 1));
     }
 
     _updateFx(dt) {
@@ -4026,9 +4074,10 @@ BA.UI = (() => {
     }
   }
 
-  function startGame(seed, asc, endless) {
+  function startGame(seed, asc, endless, contracts) {
     A.unlock();
-    game = new BA.ENGINE.Game(seed, { ascension: asc || 0, endless: !!endless });
+    game = new BA.ENGINE.Game(seed, { ascension: asc || 0, endless: !!endless, contracts: contracts || [] });
+    if (contracts && contracts.length) meta.lastContracts = contracts.slice();
     game._ach = new Set();
     pendingCard = null; confirmCell = null; ui.preview = null; ui.selTower = null;
     hudCache = {};
@@ -4062,6 +4111,13 @@ BA.UI = (() => {
     const ascEl = $('#hudAsc');
     if (game.ascension > 0) { ascEl.textContent = '승천 ' + game.ascension; ascEl.classList.add('show'); }
     else ascEl.classList.remove('show');
+    const conEl = $('#hudContract');
+    if (conEl) {
+      if (game.contracts && game.contracts.length) {
+        conEl.textContent = '계약 ×' + game.contractMul.toFixed(2);
+        conEl.classList.add('show');
+      } else conEl.classList.remove('show');
+    }
     $('#pauseOverlay').classList.toggle('show', !!game.paused && game.state === 'battle');
     if (hudCache.gold !== game.gold) { $('#goldTxt').textContent = game.gold; hudCache.gold = game.gold; }
     if (hudCache.state !== game.state) {
@@ -4667,6 +4723,9 @@ BA.UI = (() => {
       return `<div class="et-row"><span class="et-rank">${i + 1}</span><img src="${assetUrl(d.art)}" alt="">
         <span class="et-name">${d.name}${t.lv ? ' Lv.' + t.lv : ''}${aw}</span><b>${Math.round(t.dealt).toLocaleString()}</b></div>`;
     }).join('') + `</div>` : '';
+    const conHtml = (g.contracts && g.contracts.length) ? `<div class="end-contr">계약 ` + g.contracts.map(id => {
+      const c = D.CONTRACTS.find(x => x.id === id); return c ? c.name : id;
+    }).join(' · ') + ` <b>×${g.contractMul.toFixed(2)}</b></div>` : '';
     const relHtml = g.relics.length ? `<div class="end-relics">` + g.relics.map(id => {
       const r = D.RELICS.find(x => x.id === id);
       return `<span title="${r.name} — ${r.desc}"><img src="${assetUrl(r.art)}" alt=""></span>`;
@@ -4678,7 +4737,7 @@ BA.UI = (() => {
       <div class="es"><div class="k">침공로</div><div class="v">${g.path.length}칸</div></div>
       <div class="es"><div class="k">탑</div><div class="v">${g.towers.length}기</div></div>
       <div class="es"><div class="k">남은 성채</div><div class="v">${g.keepHP} / ${g.keepMax}</div></div>
-    </div>${topHtml}${relHtml}`;
+    </div>${conHtml}${topHtml}${relHtml}`;
   }
 
   function recordRun(won) {
@@ -4718,6 +4777,47 @@ BA.UI = (() => {
     }
     if (game.act >= 1) meta.ach.includes('act1') || meta.ach.push('act1');
     saveMeta();
+  }
+
+  /* ---------- 심연의 계약 ---------- */
+  function showContracts() {
+    let pick = (meta.lastContracts || []).slice();
+    const m = openModal(`<h2>심연의 계약</h2>
+      <div class="sub">스스로 고난을 걸고 점수를 키운다. 계약은 최대 3개까지. 배수는 곱연산.</div>
+      <div class="con-grid" id="conGrid"></div>
+      <div class="con-mul"><span>점수 배율</span><b id="conMul">×1.00</b></div>
+      <div class="close-row">
+        <button class="btn ghost" id="conClose">닫기</button>
+        <button class="btn primary" id="conGo">계약하고 시작</button>
+      </div>`);
+    const grid = m.querySelector('#conGrid');
+    const mulEl = m.querySelector('#conMul');
+    const upd = () => {
+      const mul = pick.reduce((a, id) => a * (D.CONTRACTS.find(c => c.id === id) || { score: 1 }).score, 1);
+      mulEl.textContent = '×' + mul.toFixed(2);
+      grid.querySelectorAll('.con-item').forEach(el2 => el2.classList.toggle('on', pick.includes(el2.dataset.id)));
+    };
+    D.CONTRACTS.forEach(c => {
+      const b = el('button', 'con-item');
+      b.dataset.id = c.id;
+      b.innerHTML = `<div><div class="ci-name">${c.name}</div><div class="ci-desc">${c.desc}</div></div><div class="ci-score">×${c.score.toFixed(2)}</div>`;
+      b.onclick = () => {
+        if (pick.includes(c.id)) pick = pick.filter(x => x !== c.id);
+        else if (pick.length < 3) pick.push(c.id);
+        else { toast('계약은 최대 3개까지'); return; }
+        A.ui(); upd();
+      };
+      grid.appendChild(b);
+    });
+    upd();
+    m.querySelector('#conGo').onclick = () => {
+      const ascBtn = $('#ascChips button.on');
+      const asc = ascBtn ? +ascBtn.dataset.asc : 0;
+      closeModal();
+      startGame(BA.ENGINE.makeSeed(), asc, false, pick);
+      if (pick.length) toast('계약 ' + pick.length + '개 — 점수 배율 ×' + game.contractMul.toFixed(2));
+    };
+    m.querySelector('#conClose').onclick = closeModal;
   }
 
   /* ---------- 오늘의 도전 · 무한 기록 ---------- */
@@ -4931,7 +5031,7 @@ BA.UI = (() => {
   function showSettings() {
     const endBest = (meta.endless && meta.endless.best) || 0;
     const dailyToday = (meta.daily && meta.daily.key === dailyInfo().key) ? meta.daily.best : 0;
-    const m = openModal(`<h2>설정</h2><div class="sub">성채의 설계자 · v2.2.0</div>
+    const m = openModal(`<h2>설정</h2><div class="sub">성채의 설계자 · v3.0.0</div>
       <div class="set-stats">
         <div><div class="lbl">런</div><div class="v">${meta.runs || 0}</div></div>
         <div><div class="lbl">누적 처치</div><div class="v">${(meta.kills || 0).toLocaleString()}</div></div>
@@ -5039,6 +5139,8 @@ BA.UI = (() => {
     $('#btn-seed').onclick = showSeed;
     const dbtn = $('#btn-daily');
     if (dbtn) dbtn.onclick = startDaily;
+    const cbtn = $('#btn-contract');
+    if (cbtn) cbtn.onclick = showContracts;
     const ebtn = $('#btn-endless');
     if (ebtn) ebtn.onclick = showEndless;
     $('#btn-menu').onclick = showMenu;
