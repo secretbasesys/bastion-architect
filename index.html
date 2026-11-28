@@ -324,6 +324,7 @@ b,strong{font-weight:700}
 .dock-actions .btn.wide{flex:1.6}
 .dock-actions .btn.slim{flex:0 0 auto;padding:10px 12px;font-size:12.5px}
 .dock-actions .btn.slim:only-child{flex:1;max-width:none}
+.dock-actions .btn.muted{color:var(--dim);font-size:11.5px;padding:8px 8px;border-color:rgba(201,162,39,.12)}
 
 }
 @media (min-width:900px){ .boss-bar{
@@ -1158,6 +1159,8 @@ BA.ENGINE = (() => {
       if (this.gold < c) { this.note('골드가 부족하다'); return false; }
       this.gold -= c; this.goldSpent += c; this.rerollSpent = (this.rerollSpent || 0) + 1;
       this.drawOffers(true);
+      this.offerUsed = false;
+      this.pending = null;
       return true;
     }
 
@@ -1276,6 +1279,8 @@ BA.ENGINE = (() => {
           if (card.build.dmg) c.buildDmg = card.build.dmg;
         }
         this.fxRing(x, y, '#e8c66a');
+        const st0 = this.towerStats(t);
+        if (st0.range > 0) this.fxPush({ type: 'rangeFlash', x: x + 0.5, y: y + 0.5, r: st0.range, t: 0, life: 1.4 });
         if (this.towers.length >= 12) this.ach('fort');
       }
       this.recalcBuffs();
@@ -3058,6 +3063,23 @@ BA.RENDER = (() => {
           ctx.restore();
           break;
         }
+        case 'rangeFlash': {
+          const x = px(f.x), y = py(f.y), R = f.r * cs;
+          ctx.save();
+          ctx.beginPath(); ctx.rect(ox, oy, cs * COLS, cs * ROWS); ctx.clip();
+          ctx.globalAlpha = (1 - k) * 0.65;
+          ctx.strokeStyle = '#e8c66a'; ctx.lineWidth = 2 - k;
+          ctx.setLineDash([6, 6]);
+          ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.stroke();
+          ctx.setLineDash([]);
+          const g = ctx.createRadialGradient(x, y, R * 0.2, x, y, R);
+          g.addColorStop(0, 'rgba(232,198,106,.02)');
+          g.addColorStop(1, 'rgba(232,198,106,.10)');
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.fill();
+          ctx.restore();
+          break;
+        }
         case 'build': {
           const x = px(f.x) + cs / 2, y = py(f.y) + cs / 2;
           ctx.save();
@@ -3350,7 +3372,8 @@ BA.UI = (() => {
         const card = el('button', 'card');
         card.dataset.i = i;
         if (pendingIdx === i) card.classList.add('sel');
-        else if (pendingCard) card.classList.add('dim');
+        else if (pendingCard || game.offerUsed) card.classList.add('dim');
+        if (game.offerUsed) card.disabled = true;
         card.innerHTML = `
           <div class="card-art ${c.art ? '' : 'road'}">${c.art ? `<img src="${assetUrl(c.art)}" alt="">` : ''}</div>
           <div class="card-name">${c.name}</div>
@@ -3368,13 +3391,17 @@ BA.UI = (() => {
       };
       const st = el('button', 'btn start wide', '침공 시작 ▶');
       st.onclick = () => startWave();
+      actions.appendChild(re); actions.appendChild(st);
       if (game.path.length > 3) {
-        const dm = el('button', 'btn slim', `길 철거 <span class="cost">${game.demolishTipCost()}◆</span>`);
-        dm.title = '침공로 끝 한 칸을 되돌린다';
-        dm.onclick = () => { if (game.demolishTip()) { A.sell(); R.invalidate(); R.resize(); renderOffers(); renderHud(true); syncSide(); } };
+        const dm = el('button', 'btn slim muted', `철거 ${game.demolishTipCost()}◆`);
+        dm.title = '침공로 끝 한 칸을 되돌려 길을 다시 깐다';
+        dm.onclick = () => {
+          if (game.demolishTip()) {
+            A.sell(); R.invalidate(); R.resize(); renderOffers(); renderHud(true); syncSide();
+          }
+        };
         actions.appendChild(dm);
       }
-      actions.appendChild(re); actions.appendChild(st);
     } else if (!pendingCard) {
       hint.innerHTML = `카드를 골라 <b>성채의 땅</b>에 배치하라. 길은 <b>침공로 끝</b>에만 이어진다.`;
       const st = el('button', 'btn start wide', '침공 시작 ▶');
