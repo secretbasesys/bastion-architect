@@ -371,6 +371,7 @@ b,strong{font-weight:700}
 .ts-actions .btn{min-width:0}
 .ts-actions .btn{flex:1;padding:9px 6px;font-size:13px}
 .ts-actions .prio{flex:0 0 auto;font-size:12px;padding:9px 10px}
+.ts-actions .btn.aw{font-size:12px;padding:9px 4px;white-space:nowrap;letter-spacing:0}
 
 /* ============================================================
    모달
@@ -1576,6 +1577,29 @@ BA.ENGINE = (() => {
       const disc = (this.relics.includes('relic_sell') ? 0.85 : 1) * (this.relics.includes('relic_awaken') ? 0.7 : 1);
       return Math.max(6, Math.round(d.cost * 3.2 * disc));
     }
+    /* 각성 갈래 전환 */
+    reswitchCost(t) {
+      if (t.aw == null) return null;
+      const d = D.TOWERS[t.defId];
+      const disc = (this.relics.includes('relic_sell') ? 0.85 : 1) * (this.relics.includes('relic_awaken') ? 0.7 : 1);
+      return Math.max(7, Math.round(d.cost * 2 * disc));
+    }
+    reswitch(t, i) {
+      if (t.aw == null || t.aw === i) return false;
+      const node = D.AWAKEN[t.defId] && D.AWAKEN[t.defId][i];
+      if (!node) return false;
+      const c = this.reswitchCost(t);
+      if (this.gold < c) { this.note('골드가 부족하다'); return false; }
+      this.gold -= c; this.goldSpent += c;
+      t.aw = i;
+      t.awFx = node.fx;
+      t.awVis = D.AWAKEN_FX[t.defId + ':' + i] || { c: '#ffd76a', s: 'ring' };
+      this.recalcBuffs();
+      this.fxRing(t.x, t.y, t.awVis.c);
+      this.fxPush({ type: 'awaken', x: t.x + 0.5, y: t.y + 0.5, c: t.awVis.c, life: 0.9 });
+      this.fxText(t.x, t.y, node.n, 'brass');
+      return true;
+    }
     awaken(t, i) {
       if (t.lv < 3 || t.aw != null) return false;
       if (!D.AWAKEN[t.defId]) return false;
@@ -2708,6 +2732,9 @@ BA.AUDIO = (() => {
     victory() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, .5, 'sine', .09), i * 150)); },
     defeat() { [330, 262, 196, 147].forEach((f, i) => setTimeout(() => tone(f, .55, 'sine', .1), i * 190)); },
     bell() { if (!gate('bell', 400)) return; tone(660, .5, 'sine', .05, 660); },
+    awaken() { [523, 784, 1046, 1318].forEach((f, i) => setTimeout(() => tone(f, .42, 'triangle', .075), i * 90)); noise(.5, .05, 5200, 'highpass'); },
+    phase() { tone(58, 1.2, 'sawtooth', .14, 44); noise(.9, .18, 220); setTimeout(() => tone(146, .8, 'square', .05, 110), 120); },
+    shop() { tone(1046, .07, 'sine', .05, 1318); setTimeout(() => tone(1318, .1, 'sine', .04, 1568), 70); },
     ui() { if (!gate('ui', 40)) return; tone(700, .03, 'triangle', .03, 900); },
   };
 })();
@@ -4080,7 +4107,6 @@ BA.UI = (() => {
       const d = D.ENEMIES[id];
       html += `<span class="ec${d.boss ? ' boss' : ''}"><img src="${assetUrl(d.art)}" alt=""><span>${d.name}</span><b>×${n}</b></span>`;
     });
-    if (info.boss) html += `<span class="ec boss"><span>보스</span></span>`;
     strip.innerHTML = html;
   }
 
@@ -4427,12 +4453,27 @@ BA.UI = (() => {
         const b = el('button', 'btn ' + (i === 0 ? 'primary' : 'ghost'), `각성 · ${a.n}`);
         b.title = a.d + ` (${costAw}◆)`;
         b.disabled = game.gold < costAw;
-        b.onclick = () => { if (game.awaken(t, i)) { A.upgrade(); openSheet(t); renderHud(true); } };
+        b.onclick = () => { if (game.awaken(t, i)) { A.awaken(); openSheet(t); renderHud(true); } };
         acts.appendChild(b);
       });
       const hint = el('div', 'ts-aw');
       hint.textContent = `${aw[0].n}: ${aw[0].d} · ${aw[1].n}: ${aw[1].d} · 비용 ${costAw}◆`;
       $('#tsBuffs').appendChild(hint);
+    } else if (t.aw != null && D.AWAKEN[t.defId]) {
+      const aw = D.AWAKEN[t.defId];
+      const rc = game.reswitchCost(t);
+      aw.forEach((a, i) => {
+        if (i === t.aw) {
+          const on = el('button', 'btn aw', `각성 ${a.n}`);
+          on.disabled = true; acts.appendChild(on);
+        } else {
+          const sw = el('button', 'btn ghost aw', `전환 ${a.n} <span class="cost">${rc}◆</span>`);
+          sw.title = a.d;
+          sw.disabled = game.gold < rc;
+          sw.onclick = () => { if (game.reswitch(t, i)) { A.awaken(); openSheet(t); renderHud(true); R.invalidate(); } };
+          acts.appendChild(sw);
+        }
+      });
     } else {
       const max = el('button', 'btn', t.aw != null ? '각성 완료' : '최대 강화');
       max.disabled = true; acts.appendChild(max);
@@ -4499,7 +4540,7 @@ BA.UI = (() => {
       } else if (n.type === 'bossphase') {
         banner(n.title, '2 페이즈 — ' + n.name);
         toast(`${n.name}이(가) 변했다 — ${n.title}`, 'ach');
-        A.boss();
+        A.phase();
       } else if (n.type === 'synergy') {
         toast(`시너지 — ${n.name} · ${n.desc}`, 'ach');
         A.upgrade();
@@ -4598,7 +4639,7 @@ BA.UI = (() => {
         b.onclick = () => {
           const card = game.buyShop(i);
           if (!card) { A.ui(); toast('구매할 수 없다'); return; }
-          A.gold(); closeModal();
+          A.shop(); closeModal();
           pendingCard = card; pendingIdx = -1; confirmCell = null; ui.preview = null;
           renderOffers(); renderHud(true); R.invalidate();
           toast(`${card.name} 구매 — 놓을 자리를 탭하세요`);
@@ -4890,7 +4931,7 @@ BA.UI = (() => {
   function showSettings() {
     const endBest = (meta.endless && meta.endless.best) || 0;
     const dailyToday = (meta.daily && meta.daily.key === dailyInfo().key) ? meta.daily.best : 0;
-    const m = openModal(`<h2>설정</h2><div class="sub">성채의 설계자 · v2.1.0</div>
+    const m = openModal(`<h2>설정</h2><div class="sub">성채의 설계자 · v2.2.0</div>
       <div class="set-stats">
         <div><div class="lbl">런</div><div class="v">${meta.runs || 0}</div></div>
         <div><div class="lbl">누적 처치</div><div class="v">${(meta.kills || 0).toLocaleString()}</div></div>
