@@ -4825,7 +4825,7 @@ BA.UI = (() => {
     const m = openModal(`<h2>심연의 계약</h2>
       <div class="sub">스스로 고난을 걸고 점수를 키운다. 계약은 최대 3개까지. 배수는 곱연산.</div>
       <div class="con-grid" id="conGrid"></div>
-      <div class="con-mul"><span>점수 배율</span><b id="conMul">×1.00</b></div>
+      <div class="con-mul"><span>점수 배율${meta.best ? ' · 최고 ' + meta.best.toLocaleString() : ''}</span><b id="conMul">×1.00</b></div>
       <div class="close-row">
         <button class="btn ghost" id="conClose">닫기</button>
         <button class="btn primary" id="conGo">계약하고 시작</button>
@@ -4908,7 +4908,7 @@ BA.UI = (() => {
         <button class="btn primary" id="v-again">새 성채</button>
       </div>`);
     m.querySelector('#v-title').onclick = () => { closeModal(); toTitle(); };
-    m.querySelector('#v-again').onclick = () => { closeModal(); startGame(BA.ENGINE.makeSeed(), game.ascension); };
+    m.querySelector('#v-again').onclick = () => { const c = (game.contracts || []).slice(); closeModal(); startGame(BA.ENGINE.makeSeed(), game.ascension, false, c); };
     m.querySelector('#v-endless').onclick = () => {
       closeModal();
       game.endless = true; game.act = 2; game.wave = 8; game.state = 'draft';
@@ -4931,8 +4931,8 @@ BA.UI = (() => {
         <button class="btn primary" id="d-again">새 성채</button>
       </div>`);
     m.querySelector('#d-title').onclick = () => { closeModal(); toTitle(); };
-    m.querySelector('#d-seed').onclick = () => { const s = game.seed, a = game.ascension; closeModal(); startGame(s, a); };
-    m.querySelector('#d-again').onclick = () => { const a = game.ascension; closeModal(); startGame(BA.ENGINE.makeSeed(), a); };
+    m.querySelector('#d-seed').onclick = () => { const s = game.seed, a = game.ascension, c = (game.contracts || []).slice(); closeModal(); startGame(s, a, false, c); };
+    m.querySelector('#d-again').onclick = () => { const a = game.ascension, c = (game.contracts || []).slice(); closeModal(); startGame(BA.ENGINE.makeSeed(), a, false, c); };
   }
 
   function toTitle() {
@@ -5080,7 +5080,7 @@ BA.UI = (() => {
   function showSettings() {
     const endBest = (meta.endless && meta.endless.best) || 0;
     const dailyToday = (meta.daily && meta.daily.key === dailyInfo().key) ? meta.daily.best : 0;
-    const m = openModal(`<h2>설정</h2><div class="sub">성채의 설계자 · v3.2.0</div>
+    const m = openModal(`<h2>설정</h2><div class="sub">성채의 설계자 · v3.3.0</div>
       <div class="set-stats">
         <div><div class="lbl">런</div><div class="v">${meta.runs || 0}</div></div>
         <div><div class="lbl">누적 처치</div><div class="v">${(meta.kills || 0).toLocaleString()}</div></div>
