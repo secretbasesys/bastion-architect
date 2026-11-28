@@ -4112,10 +4112,7 @@ BA.UI = (() => {
     const onViewport = () => { fitViewport(); if (game) R.resize(); };
     window.addEventListener('resize', onViewport);
     window.addEventListener('orientationchange', () => setTimeout(onViewport, 150));
-    if (window.visualViewport) {
-      window.visualViewport.addEventListener('resize', onViewport);
-      window.visualViewport.addEventListener('scroll', onViewport);
-    }
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', onViewport);
     if (window.ResizeObserver) {
       const ro = new ResizeObserver(() => { if (game) R.resize(); });
       ro.observe(document.querySelector('.board-wrap'));
@@ -5188,7 +5185,7 @@ BA.UI = (() => {
   function showSettings() {
     const endBest = (meta.endless && meta.endless.best) || 0;
     const dailyToday = (meta.daily && meta.daily.key === dailyInfo().key) ? meta.daily.best : 0;
-    const m = openModal(`<h2>설정</h2><div class="sub">성채의 설계자 · v3.6.1</div>
+    const m = openModal(`<h2>설정</h2><div class="sub">성채의 설계자 · v3.6.2</div>
       <div class="set-stats">
         <div><div class="lbl">런</div><div class="v">${meta.runs || 0}</div></div>
         <div><div class="lbl">누적 처치</div><div class="v">${(meta.kills || 0).toLocaleString()}</div></div>
