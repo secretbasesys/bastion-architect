@@ -130,7 +130,8 @@ b,strong{font-weight:700}
 }
 .asc-chips button.on{color:#22190a;background:linear-gradient(180deg,#e8c66a,#b98f22);border-color:#f0d68a}
 .asc-chips button.lock{opacity:.32}
-.title-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.title-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:min(420px,100%);margin:0 auto}
+.title-row .btn{padding:9px 6px;font-size:12.5px;white-space:nowrap}
 .title-foot{margin-top:8px;font-size:10.5px;color:var(--dim);letter-spacing:.06em}
 .title-best{margin-top:18px;font-size:12px;color:var(--muted);letter-spacing:.03em;min-height:18px;line-height:1.55}
 .title-best .tb-sub{font-size:11px}
@@ -5384,7 +5385,10 @@ BA.UI = (() => {
      타이틀
      ============================================================ */
   function rankOf(n) {
-    if (n >= 21) return { name: '심연의 군주', next: null };
+    if (n >= 36) return { name: '성채의 신화', next: null };
+    if (n >= 31) return { name: '빛바랜 군주', next: 36 };
+    if (n >= 26) return { name: '왕좌의 설계자', next: 31 };
+    if (n >= 21) return { name: '심연의 군주', next: 26 };
     if (n >= 16) return { name: '성채의 설계자', next: 21 };
     if (n >= 11) return { name: '성벽의 장인', next: 16 };
     if (n >= 5) return { name: '견습 설계자', next: 11 };
@@ -5427,7 +5431,8 @@ BA.UI = (() => {
     const rankEl = $('#titleRank');
     if (rankEl) {
       const r = rankOf(meta.ach.length);
-      rankEl.innerHTML = `<span class="rank-name">${r.name}</span> · 업적 ${meta.ach.length}${r.next ? ` / ${r.next}` : ' / 21'}`;
+      const total = D.ACHIEVEMENTS.length;
+      rankEl.innerHTML = `<span class="rank-name">${r.name}</span> · 업적 ${meta.ach.length}${r.next ? ` / ${r.next}` : ` / ${total}`}`;
     }
   }
 
@@ -6848,7 +6853,7 @@ BA.UI = (() => {
   function showSettings() {
     const endBest = (meta.endless && meta.endless.best) || 0;
     const dailyToday = (meta.daily && meta.daily.key === dailyInfo().key) ? meta.daily.best : 0;
-    const m = openModal(`<h2>설정</h2><div class="sub">성채의 설계자 · v5.5.0</div>
+    const m = openModal(`<h2>설정</h2><div class="sub">성채의 설계자 · v5.6.0</div>
       <div class="set-stats">
         <div><div class="lbl">런</div><div class="v">${meta.runs || 0}</div></div>
         <div><div class="lbl">누적 처치</div><div class="v">${(meta.kills || 0).toLocaleString()}</div></div>
