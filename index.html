@@ -816,6 +816,28 @@ b,strong{font-weight:700}
   .dock-actions .btn.skill .sk-cd{font-size:10px;padding:0 4px}
 }
 
+/* ===== v5.2 첫 판 가이드 ===== */
+.guide-pulse{position:relative;z-index:3;border-radius:12px;
+  outline:2px solid rgba(255,225,140,.9);outline-offset:2px;
+  animation:guidePulse 1.4s ease-in-out infinite}
+@keyframes guidePulse{
+  0%,100%{outline-color:rgba(255,225,140,.45);box-shadow:0 0 10px rgba(255,200,90,.2)}
+  50%{outline-color:rgba(255,240,180,1);box-shadow:0 0 26px rgba(255,200,90,.55),inset 0 0 18px rgba(255,210,110,.18)}
+}
+.guide-tip{position:absolute;left:50%;top:72px;transform:translate(-50%,8px);z-index:14;
+  display:none;align-items:center;gap:8px;width:min(460px,94%);box-sizing:border-box;
+  padding:9px 12px;border-radius:12px;background:linear-gradient(165deg,rgba(40,32,20,.97),rgba(16,12,9,.96));
+  border:1px solid rgba(255,215,120,.45);box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 22px rgba(255,200,90,.12);
+  opacity:0;transition:opacity .2s,transform .2s;pointer-events:auto}
+.guide-tip.show{display:flex;opacity:1;transform:translate(-50%,0)}
+.guide-tip .gt-ic{font-size:13px;flex:0 0 auto}
+.guide-tip .gt-tx{font-size:11.5px;line-height:1.4;color:#f0e2c4}
+.guide-tip .gt-tx b{color:#ffe6a8}
+.guide-tip .gt-skip{flex:0 0 auto;font-size:10px;color:var(--dim);background:none;border:1px solid rgba(201,162,39,.28);
+  border-radius:8px;padding:3px 7px;cursor:pointer}
+.guide-tip .gt-skip:hover{color:var(--ivory);border-color:rgba(201,162,39,.5)}
+@media (max-width:420px){ .guide-tip{top:66px;padding:8px 10px} .guide-tip .gt-tx{font-size:11px} }
+
 </style>
 </head>
 <body>
@@ -945,6 +967,8 @@ b,strong{font-weight:700}
       <div class="draft-row" id="draftRow"></div>
       <div class="dock-actions" id="dockActions"></div>
     </footer>
+
+    <div class="guide-tip" id="guideTip"></div>
 
     <!-- 탑 상세 시트 -->
     <div class="tower-sheet" id="towerSheet">
@@ -5230,7 +5254,7 @@ BA.UI = (() => {
         sideT += dt;
         if (sideT > 0.3) { sideT = 0; syncSide(); }
         sheetT += dt;
-        if (sheetT > 0.22) { sheetT = 0; syncSheetCombat(); syncSkillBtn(); syncEndlessGuard(); }
+        if (sheetT > 0.22) { sheetT = 0; syncSheetCombat(); syncSkillBtn(); syncEndlessGuard(); syncGuide(); }
       }
       requestAnimationFrame(step);
     };
@@ -5288,6 +5312,51 @@ BA.UI = (() => {
     }
   }
 
+  /* ---------- 첫 판 가이드 ---------- */
+  const GUIDE_STEPS = [
+    { sel: '#draftRow', text: '<b>카드</b> 한 장을 골라라 — 무료다.', cls: 'guide-card' },
+    { sel: '#board', text: '빈 칸을 탭해 배치 — 한 번은 미리보기, 다시 탭하면 확정.', cls: 'guide-board' },
+    { sel: '#dockActions .btn.start', text: '준비됐으면 <b>침공 시작</b>을 눌러라.', cls: 'guide-start' },
+    { sel: '#dockActions', text: '전투 중에는 탑을 눌러 강화하고 <b>🔔 심판 · 🛡 재건</b>을 아껴 써라.', cls: 'guide-battle' },
+  ];
+  const guide = { on: false, step: -1, t: 0 };
+  function guideTarget(step) {
+    const g = GUIDE_STEPS[step];
+    if (!g) return null;
+    if (g.sel === '#dockActions .btn.start') return document.querySelector('#dockActions .btn.start');
+    return document.querySelector(g.sel);
+  }
+  function setGuide(step) {
+    if (!guide.on) return;
+    if (guide.step >= 0) {
+      const prev = guideTarget(guide.step);
+      if (prev) prev.classList.remove('guide-pulse');
+    }
+    guide.step = step;
+    const tip = $('#guideTip');
+    const g = GUIDE_STEPS[step];
+    if (!g) { endGuide(); return; }
+    const el = guideTarget(step);
+    if (el) { el.classList.remove('guide-pulse'); void el.offsetWidth; el.classList.add('guide-pulse'); }
+    tip.innerHTML = `<span class="gt-ic">💡</span><span class="gt-tx">${g.text}</span><button class="gt-skip" id="guideSkip">건너뛰기</button>`;
+    tip.classList.add('show');
+    const sk = tip.querySelector('#guideSkip');
+    if (sk) sk.onclick = () => { A.ui(); endGuide(true); };
+    guide.t = performance.now();
+  }
+  function startGuide() {
+    if (!game || meta.tutorialDone) return;
+    guide.on = true; guide.step = -1;
+    setGuide(game.state === 'draft' ? (game.offerUsed ? 1 : 0) : 0);
+  }
+  function endGuide(done) {
+    guide.on = false;
+    document.querySelectorAll('.guide-pulse').forEach(e => e.classList.remove('guide-pulse'));
+    const tip = $('#guideTip');
+    if (tip) { tip.classList.remove('show'); tip.innerHTML = ''; }
+    if (done) { meta.tutorialDone = true; saveMeta(); }
+  }
+
   function startGame(seed, asc, endless, contracts) {
     A.unlock();
     game = new BA.ENGINE.Game(seed, { ascension: asc || 0, endless: !!endless, contracts: contracts || [], shakeOff: meta.shake === false });
@@ -5302,6 +5371,7 @@ BA.UI = (() => {
     renderOffers(); renderHud(true); syncSide(); renderWaveStrip();
     toast(`성채 ${game.seed} · ${asc ? '승천 ' + asc : '기본'} 난이도`);
     if (meta.runs <= 1) setTimeout(() => showFirstRun(), 400);
+    if (!meta.tutorialDone) setTimeout(() => { if (game && !guide.on) startGuide(); }, 1400);
   }
 
   /* ============================================================
@@ -5457,6 +5527,12 @@ BA.UI = (() => {
     if (id === 'road') return { id: 'road', kind: 'road', name: '길 타일', role: '경로', desc: '침공로 끝을 한 칸 늘린다. 길이 길수록 적이 오래 머문다.', art: null };
     const d = D.TOWERS[id];
     return { id, kind: d.kind, name: d.name, role: d.role, desc: d.desc, art: d.art };
+  }
+
+  function syncGuide() {
+    if (!guide.on) return;
+    if (guide.step === 3 && game.state === 'draft') { endGuide(true); return; }
+    if (guide.t && performance.now() - guide.t > 14000 && guide.step >= 3) endGuide(true);
   }
 
   /* 무한 보스 보상 창은 닫아도 다시 뜬다 — 상태 고립 방지 */
@@ -5638,6 +5714,7 @@ BA.UI = (() => {
     A.ui();
     renderOffers();
     renderHud();
+    if (guide.on && guide.step <= 0) setGuide(1);
   }
 
   function cancelPlace() {
@@ -5656,6 +5733,7 @@ BA.UI = (() => {
       pendingCard = null; pendingIdx = -1; confirmCell = null; ui.preview = null;
       R.invalidate(); R.resize();
       renderOffers(); renderHud(true); syncSide();
+      if (guide.on && guide.step <= 1) setGuide(2);
     } else {
       renderOffers();
     }
@@ -5670,6 +5748,7 @@ BA.UI = (() => {
     game.startWave();
     R.invalidate(); R.resize();
     renderOffers(); renderHud(true);
+    if (guide.on) setGuide(3);
     if (info.boss) {
       const bossId = info.comp.find(g => D.ENEMIES[g.id].boss).id;
       showBossIntro(D.ENEMIES[bossId], 'BOSS · ' + (game.wave + 1) + ' WAVE');
@@ -6648,7 +6727,7 @@ BA.UI = (() => {
   function showSettings() {
     const endBest = (meta.endless && meta.endless.best) || 0;
     const dailyToday = (meta.daily && meta.daily.key === dailyInfo().key) ? meta.daily.best : 0;
-    const m = openModal(`<h2>설정</h2><div class="sub">성채의 설계자 · v5.1.0</div>
+    const m = openModal(`<h2>설정</h2><div class="sub">성채의 설계자 · v5.2.0</div>
       <div class="set-stats">
         <div><div class="lbl">런</div><div class="v">${meta.runs || 0}</div></div>
         <div><div class="lbl">누적 처치</div><div class="v">${(meta.kills || 0).toLocaleString()}</div></div>
