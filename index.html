@@ -839,6 +839,16 @@ b,strong{font-weight:700}
 .guide-tip .gt-skip:hover{color:var(--ivory);border-color:rgba(201,162,39,.5)}
 @media (max-width:420px){ .guide-tip{top:66px;padding:8px 10px} .guide-tip .gt-tx{font-size:11px} }
 
+/* ===== v5.8 설정 도감 진행도 ===== */
+.set-stats.set-codex{margin-bottom:10px}
+.set-stats.set-codex .v .of{font-size:10px;color:var(--dim);font-weight:600;margin-left:1px}
+
+/* ===== v5.8 설정 통계 2열(좁은 화면) ===== */
+@media (max-width:480px){
+  .set-stats{grid-template-columns:repeat(2,1fr)}
+  .set-stats .lbl{white-space:nowrap}
+}
+
 </style>
 </head>
 <body>
@@ -6858,7 +6868,7 @@ BA.UI = (() => {
   function showSettings() {
     const endBest = (meta.endless && meta.endless.best) || 0;
     const dailyToday = (meta.daily && meta.daily.key === dailyInfo().key) ? meta.daily.best : 0;
-    const m = openModal(`<h2>설정</h2><div class="sub">성채의 설계자 · v5.7.0</div>
+    const m = openModal(`<h2>설정</h2><div class="sub">성채의 설계자 · v5.8.0</div>
       <div class="set-stats">
         <div><div class="lbl">런</div><div class="v">${meta.runs || 0}</div></div>
         <div><div class="lbl">누적 처치</div><div class="v">${(meta.kills || 0).toLocaleString()}</div></div>
@@ -6871,6 +6881,12 @@ BA.UI = (() => {
         <button class="switch ${meta.shake !== false ? 'on' : ''}" id="swShake"></button></div>
       <div class="set-row"><div><div class="lbl">그래픽</div><div class="hint">간단 = 그림자·불티·발광을 줄여 느린 기기에서 부드럽게</div></div>
         <button class="switch ${meta.gfx === 'low' ? '' : 'on'}" id="swGfx"></button></div>
+      <div class="set-stats set-codex">
+        <div><div class="lbl">탑 도감</div><div class="v">${(meta.codex.tower || []).length}<span class="of">/${Object.keys(D.TOWERS).length}</span></div></div>
+        <div><div class="lbl">적 도감</div><div class="v">${(meta.codex.enemy || []).length}<span class="of">/${Object.keys(D.ENEMIES).length}</span></div></div>
+        <div><div class="lbl">유물 도감</div><div class="v">${(meta.codex.relic || []).length}<span class="of">/${D.RELICS.length}</span></div></div>
+        <div><div class="lbl">업적</div><div class="v">${meta.ach.length}<span class="of">/${D.ACHIEVEMENTS.length}</span></div></div>
+      </div>
       <div class="set-row"><div><div class="lbl">기록 초기화</div><div class="hint">업적·도감·최고 점수·승천 해금을 지운다</div></div>
         <button class="btn ghost" id="btnReset">초기화</button></div>
       <div class="set-row"><div><div class="lbl">시드</div><div class="hint">같은 시드로 같은 판을 다시</div></div>
