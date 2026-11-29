@@ -892,7 +892,7 @@ b,strong{font-weight:700}
         </div>
       </div>
       <p class="title-best" id="titleBest"></p>
-      <p class="title-foot">5막 40웨이브 · 탑 16 + 전설 5 · 적 22 · 보스 5 · 유물 18 · 세트 5 · 계약 7 · 시너지 5</p>
+      <p class="title-foot">5막 40웨이브 · 탑 16 + 전설 5 · 적 22 · 보스 5 · 유물 18 · 세트 5 · 계약 9 · 시너지 5</p>
     </div>
   </section>
 
@@ -1585,6 +1585,8 @@ BA.DATA = (() => {
     { id: 'boss', name: '왕의 진노', desc: '보스 체력 +35%', score: 1.25 },
     { id: 'draft', name: '인색한 손', desc: '카드 드로우 2장', score: 1.4 },
     { id: 'fog', name: '짙은 안개', desc: '모든 탑 사거리 -8%', score: 1.15 },
+    { id: 'armor', name: '철갑의 서약', desc: '모든 적 방어도 +4', score: 1.18 },
+    { id: 'dry', name: '마른 샘', desc: '성채 회복 효과 절반(최소 1)', score: 1.12 },
   ];
 
   /* ---------- 업적 ---------- */
@@ -2485,7 +2487,8 @@ BA.ENGINE = (() => {
 
     castRebuild(sk) {
       const before = this.keepHP;
-      this.keepHP = Math.min(this.keepMax, this.keepHP + (sk.heal || 0));
+      const healAmt = this.hasContract('dry') ? Math.max(1, Math.floor((sk.heal || 0) / 2)) : (sk.heal || 0);
+      this.keepHP = Math.min(this.keepMax, this.keepHP + healAmt);
       const healed = this.keepHP - before;
       for (const e of this.enemies) {
         if (e.dead) continue;
@@ -2540,6 +2543,7 @@ BA.ENGINE = (() => {
       const e = {
         uid: this.enemySeq++, id, def: d,
         hp: d.hp * hpMul, maxHp: d.hp * hpMul,
+        armorBonus: this.hasContract('armor') ? 4 : 0,
         d: 0, slowT: 0, slowMul: 1, burn: null, poison: null, markT: 0, vulnT: 0, vulnMul: 1,
         shieldT: 0, shieldCd: d.shieldCycle ? d.shieldCycle.every : 0,
         dashT: 0, dashCd: d.dash ? d.dash.every : 0,
@@ -2914,8 +2918,9 @@ BA.ENGINE = (() => {
             if (t.healT >= sv.healEvery) {
               t.healT = 0;
               if (this.keepHP < this.keepMax) {
-                this.keepHP = Math.min(this.keepMax, this.keepHP + sv.heal);
-                this.fxText(t.x, t.y, '+' + sv.heal, 'heal');
+                const hv = this.hasContract('dry') ? Math.max(1, Math.floor(sv.heal / 2)) : sv.heal;
+                this.keepHP = Math.min(this.keepMax, this.keepHP + hv);
+                this.fxText(t.x, t.y, '+' + hv, 'heal');
                 this.fxPush({ type: 'healKeep' });
               }
             }
@@ -3173,7 +3178,7 @@ BA.ENGINE = (() => {
       // 방어도
       const pierce = o.pierceArmor || 0;
       const flatPierce = (o.src && o.src.armorPierce) || 0;
-      const armor = Math.max(0, (e.def.armor - (e.armorShred || 0) - flatPierce) * (1 - pierce));
+      const armor = Math.max(0, ((e.def.armor + (e.armorBonus || 0)) - (e.armorShred || 0) - flatPierce) * (1 - pierce));
       if (!o.dot) dmg = Math.max(dmg * 0.15, dmg - armor);
       // 물리 저항
       if (e.def.physResist && !o.dot && o.element === 'phys') dmg *= (1 - e.def.physResist);
@@ -6853,7 +6858,7 @@ BA.UI = (() => {
   function showSettings() {
     const endBest = (meta.endless && meta.endless.best) || 0;
     const dailyToday = (meta.daily && meta.daily.key === dailyInfo().key) ? meta.daily.best : 0;
-    const m = openModal(`<h2>설정</h2><div class="sub">성채의 설계자 · v5.6.0</div>
+    const m = openModal(`<h2>설정</h2><div class="sub">성채의 설계자 · v5.7.0</div>
       <div class="set-stats">
         <div><div class="lbl">런</div><div class="v">${meta.runs || 0}</div></div>
         <div><div class="lbl">누적 처치</div><div class="v">${(meta.kills || 0).toLocaleString()}</div></div>
