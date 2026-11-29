@@ -1637,6 +1637,10 @@ BA.DATA = (() => {
     { id: 'weekly', name: '주간의 수호자', desc: '주간 도전에서 4막을 완주했다.' },
     { id: 'throne', name: '빛바랜 왕좌', desc: '5막을 완주했다.' },
     { id: 'architect3', name: '세 얼굴의 설계자', desc: '3페이즈 최종 보스를 처치했다.' },
+    { id: 'binder50', name: '사슬의 명인', desc: '사슬 포획기로 50기를 포박했다.' },
+    { id: 'mark20', name: '표식 사냥', desc: '신호탄으로 표식된 적을 20기 처치했다.' },
+    { id: 'rider10', name: '기수 사냥꾼', desc: '왕좌의 기수 10기를 처치했다.' },
+    { id: 'stalker10', name: '침묵을 견디다', desc: '심연 추적자 10기를 처치했다.' },
   ];
 
   /* ---------- 성채 액티브 스킬 (전투 중 쿨타임 버튼) ---------- */
@@ -1728,6 +1732,7 @@ BA.ENGINE = (() => {
       this.runBattleT = 0; this.dpsT = 0; this.waveDmg = 0; this.waveDpsPeak = 0;
       this.lastWaveReport = null; this.waveReports = [];
       this.skillCd = 0; this.skill2Cd = 0; this.skillUses = 0; this.keepShieldT = 0;
+      this.bindCount = 0; this.markGoldCount = 0;
       this.notes = [];                     // UI 알림 큐
       this.log = [];
       this.stats = { maxPath: 0, towers: 0, splashMax: 0, frostMax: 0, poisonMax: 0, noLeakAct: true };
@@ -3024,6 +3029,8 @@ BA.ENGINE = (() => {
         if (!tgt) return;
         const q = this.posAt(tgt.d);
         this.slow(tgt, 0.08, st.bindDur || 1.2);
+        this.bindCount++;
+        if (this.bindCount >= 50) this.ach('binder50');
         if (st.bindDmg) this._damage(tgt, st.bindDmg, { src: t, element: 'phys' });
         this.fxPush({ type: 'chain', pts: [{ x: sx, y: sy }, { x: q.x, y: q.y }], t: 0, life: 0.3 });
         this.fxText(Math.floor(q.x), Math.floor(q.y) - 1, '포박', 'frost');
@@ -3224,10 +3231,14 @@ BA.ENGINE = (() => {
       if (!this.killsById) this.killsById = {};
       this.killsById[e.id] = (this.killsById[e.id] || 0) + 1;
       if (this.killsById.titan >= 10) this.ach('titanSlayer');
+      if (this.killsById.rider >= 10) this.ach('rider10');
+      if (this.killsById.stalker >= 10) this.ach('stalker10');
       if (src) src.kills++;
       const p = this.posAt(e.d);
       if (src && src.awFx && src.awFx.markBounty && (e.vulnT || 0) > 0) {
         this.gold += src.awFx.markBounty; this.goldEarned += src.awFx.markBounty;
+        this.markGoldCount++;
+        if (this.markGoldCount >= 20) this.ach('mark20');
         this.fxText(Math.floor(p.x), Math.floor(p.y) - 1, '+' + src.awFx.markBounty, 'gold');
       }
       this.fxText(Math.floor(p.x) - 1, Math.floor(p.y) - 1, '+' + bounty, 'gold');
@@ -5400,11 +5411,11 @@ BA.UI = (() => {
      타이틀
      ============================================================ */
   function rankOf(n) {
-    if (n >= 36) return { name: '성채의 신화', next: null };
-    if (n >= 31) return { name: '빛바랜 군주', next: 36 };
-    if (n >= 26) return { name: '왕좌의 설계자', next: 31 };
-    if (n >= 21) return { name: '심연의 군주', next: 26 };
-    if (n >= 16) return { name: '성채의 설계자', next: 21 };
+    if (n >= 40) return { name: '성채의 신화', next: null };
+    if (n >= 35) return { name: '빛바랜 군주', next: 40 };
+    if (n >= 30) return { name: '왕좌의 설계자', next: 35 };
+    if (n >= 25) return { name: '심연의 군주', next: 30 };
+    if (n >= 16) return { name: '성채의 설계자', next: 25 };
     if (n >= 11) return { name: '성벽의 장인', next: 16 };
     if (n >= 5) return { name: '견습 설계자', next: 11 };
     return { name: '성벽의 견습', next: 5 };
@@ -6868,7 +6879,7 @@ BA.UI = (() => {
   function showSettings() {
     const endBest = (meta.endless && meta.endless.best) || 0;
     const dailyToday = (meta.daily && meta.daily.key === dailyInfo().key) ? meta.daily.best : 0;
-    const m = openModal(`<h2>설정</h2><div class="sub">성채의 설계자 · v5.8.0</div>
+    const m = openModal(`<h2>설정</h2><div class="sub">성채의 설계자 · v5.9.0</div>
       <div class="set-stats">
         <div><div class="lbl">런</div><div class="v">${meta.runs || 0}</div></div>
         <div><div class="lbl">누적 처치</div><div class="v">${(meta.kills || 0).toLocaleString()}</div></div>
