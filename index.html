@@ -808,6 +808,14 @@ b,strong{font-weight:700}
 .dock-hint.coach{color:var(--brass-l)}
 .dock-hint.coach b{color:var(--ivory)}
 
+/* ===== v5.1 두 번째 성채 스킬 ===== */
+.dock-actions .btn.skill{min-width:0}
+@media (max-width:420px){
+  .dock-actions .btn.skill{padding:9px 7px;font-size:11.5px;gap:3px}
+  .dock-actions .btn.skill .sk-ic{font-size:13px}
+  .dock-actions .btn.skill .sk-cd{font-size:10px;padding:0 4px}
+}
+
 </style>
 </head>
 <body>
@@ -1570,6 +1578,12 @@ BA.DATA = (() => {
       desc: '성채의 종을 울린다. 전장의 모든 적이 피해를 받고 1.2칸 밀려나며 2.5초 느려진다. 보스는 피해 절반·넉백 없음.',
       dmgPct: 0.12, dmgFlat: 40, knock: 1.2, slow: 0.5, slowDur: 2.5,
     },
+    {
+      id: 'rebuild', name: '성벽 재건', short: '재건', icon: '🛡',
+      cd: 80, key: 'W',
+      desc: '무너진 성벽을 다시 세운다. 성채 체력 3 회복, 모든 적 5초 감속 30%, 6초간 성채 피해 절반.',
+      heal: 3, slow: 0.3, slowDur: 5, shieldDur: 6,
+    },
   ];
 
   return { COLS, ROWS, KEEP, START_GOLD, TOWERS, DECK, ENEMIES, WAVES, ACTS, AWAKEN, AWAKEN_FX, TERRAIN, ACT_TERRAIN, SHOP_POOL, CONTRACTS,
@@ -1644,7 +1658,7 @@ BA.ENGINE = (() => {
       this.goldEarned = 0; this.goldSpent = 0;
       this.runBattleT = 0; this.dpsT = 0; this.waveDmg = 0; this.waveDpsPeak = 0;
       this.lastWaveReport = null; this.waveReports = [];
-      this.skillCd = 0; this.skillUses = 0;
+      this.skillCd = 0; this.skill2Cd = 0; this.skillUses = 0; this.keepShieldT = 0;
       this.notes = [];                     // UI 알림 큐
       this.log = [];
       this.stats = { maxPath: 0, towers: 0, splashMax: 0, frostMax: 0, poisonMax: 0, noLeakAct: true };
@@ -2370,14 +2384,19 @@ BA.ENGINE = (() => {
     }
 
     castleSkill() { return D.CASTLE_SKILLS[0]; }
+    castleSkills() { return D.CASTLE_SKILLS; }
+    skillCdOf(id) { return id === 'rebuild' ? (this.skill2Cd || 0) : (this.skillCd || 0); }
 
-    castSkill() {
-      const sk = this.castleSkill();
+    castSkill(id) {
+      const list = D.CASTLE_SKILLS;
+      const idx = id === 'rebuild' ? 1 : 0;
+      const sk = list[idx] || list[0];
       if (this.state !== 'battle') { this.note('전투 중에만 쓸 수 있다'); return false; }
-      if (this.skillCd > 0) { this.note(`아직 준비되지 않았다 — ${Math.ceil(this.skillCd)}초`); return false; }
-      this.skillCd = sk.cd
-        * (this.relics.includes('relic_crown') ? 0.8 : 1)
-        * (this.setOn('throne', 2) ? 0.85 : 1);
+      const cdNow = this.skillCdOf(sk.id);
+      if (cdNow > 0) { this.note(`아직 준비되지 않았다 — ${Math.ceil(cdNow)}초`); return false; }
+      const cdMul = (this.relics.includes('relic_crown') ? 0.8 : 1) * (this.setOn('throne', 2) ? 0.85 : 1);
+      if (sk.id === 'rebuild') { this.skill2Cd = sk.cd * cdMul; this.castRebuild(sk); this.skillUses++; return true; }
+      this.skillCd = sk.cd * cdMul;
       this.skillUses++;
       const kx = KEEP.x + KEEP.w / 2, ky = KEEP.y + KEEP.h / 2;
       let hit = 0;
@@ -2399,6 +2418,23 @@ BA.ENGINE = (() => {
       this.fxPush({ type: 'shock', x: kx, y: ky, t: 0, life: 0.95 });
       this.shake(3.4);
       this.notes.push({ type: 'skill', name: sk.name, hit });
+      return true;
+    }
+
+    castRebuild(sk) {
+      const before = this.keepHP;
+      this.keepHP = Math.min(this.keepMax, this.keepHP + (sk.heal || 0));
+      const healed = this.keepHP - before;
+      for (const e of this.enemies) {
+        if (e.dead) continue;
+        this.slow(e, sk.slow || 0.3, sk.slowDur || 5);
+        const q = this.posAt(e.d);
+        this.fxPush({ type: 'ring', x: q.x, y: q.y, color: '#a8e0ff', t: 0, life: 0.5, r: 0.8 });
+      }
+      this.keepShieldT = sk.shieldDur || 6;
+      const kx = KEEP.x + KEEP.w / 2, ky = KEEP.y + KEEP.h / 2;
+      this.fxPush({ type: 'rebuild', x: kx, y: ky, t: 0, life: 0.9 });
+      this.notes.push({ type: 'rebuild', name: sk.name, healed, shield: Math.round(this.keepShieldT) });
       return true;
     }
 
@@ -2503,6 +2539,8 @@ BA.ENGINE = (() => {
       // 탑별 실시간 DPS (0.25초 창 · 지수 평활) 및 가동 시간
       for (const t of this.towers) t.aliveT = (t.aliveT || 0) + dt;
       if (this.skillCd > 0) this.skillCd = Math.max(0, this.skillCd - dt);
+      if (this.skill2Cd > 0) this.skill2Cd = Math.max(0, this.skill2Cd - dt);
+      if (this.keepShieldT > 0) this.keepShieldT = Math.max(0, this.keepShieldT - dt);
       this.dpsT += dt;
       if (this.dpsT >= 0.25) {
         for (const t of this.towers) {
@@ -2721,12 +2759,13 @@ BA.ENGINE = (() => {
           const dmg = (d.suicide ? d.suicide : d.dmg) + (this.ascension > 0 && d.boss ? 2 : 0)
             + (e.phase2 && d.phase2 && d.phase2.dmg ? d.phase2.dmg : 0)
             + (e.phase3 && d.phase3 && d.phase3.dmg ? d.phase3.dmg : 0);
-          this.keepHP -= dmg;
-          this.leaks += dmg; this.waveLeaks += dmg; this.actLeaks += dmg;
+          const guarded = this.keepShieldT > 0 ? Math.max(1, Math.ceil(dmg * 0.5)) : dmg;
+          this.keepHP -= guarded;
+          this.leaks += guarded; this.waveLeaks += guarded; this.actLeaks += guarded;
           e.dead = true; e.leaked = true;
           const p = this.geom.pts[this.geom.pts.length - 1];
           this.fxPush({ type: 'leak', x: p.x, y: p.y });
-          this.fxText(Math.floor(p.x) - 1, Math.floor(p.y) - 1, '-' + dmg, 'danger');
+          this.fxText(Math.floor(p.x) - 1, Math.floor(p.y) - 1, '-' + guarded + (this.keepShieldT > 0 ? ' (방벽)' : ''), 'danger');
           this.shake(3.6);
           if (this.keepHP <= 0) { this.keepHP = 0; this._defeat(); return; }
         }
@@ -4957,6 +4996,35 @@ BA.RENDER = (() => {
           ctx.restore();
           break;
         }
+        case 'rebuild': {
+          const x = px(f.x), y = py(f.y);
+          ctx.save();
+          const a = Math.max(0, 1 - k);
+          // 성벽이 다시 서는 이중 링
+          ctx.globalAlpha = a * 0.9;
+          ctx.strokeStyle = 'rgba(200,235,255,.9)'; ctx.lineWidth = 2.4 * (1 - k) + 0.8;
+          ctx.beginPath(); ctx.arc(x, y, cs * (0.5 + k * 2.6), 0, 7); ctx.stroke();
+          ctx.strokeStyle = 'rgba(255,230,168,.55)'; ctx.lineWidth = 1.4 * (1 - k) + 0.5;
+          ctx.beginPath(); ctx.arc(x, y, cs * (0.3 + k * 1.7), 0, 7); ctx.stroke();
+          // 돔형 방벽
+          ctx.globalAlpha = a * 0.22;
+          const g = ctx.createRadialGradient(x, y - cs * 0.4, cs * 0.2, x, y, cs * 2.1);
+          g.addColorStop(0, 'rgba(190,230,255,.5)');
+          g.addColorStop(1, 'rgba(120,180,255,0)');
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(x, y, cs * 2.1, Math.PI, 0); ctx.fill();
+          // 솟는 돌조각
+          ctx.globalAlpha = a;
+          for (let i = 0; i < 7; i++) {
+            const ang = (i / 7) * Math.PI * 2 + 0.3;
+            const rr = cs * (0.35 + k * 1.5);
+            const bx = x + Math.cos(ang) * rr, by = y + Math.sin(ang) * rr * 0.7 - k * cs * 0.5;
+            ctx.fillStyle = 'rgba(210,200,180,.75)';
+            ctx.fillRect(bx, by, cs * 0.1, cs * 0.12);
+          }
+          ctx.restore();
+          break;
+        }
         case 'phase3': {
           const x = px(f.x), y = py(f.y);
           ctx.save();
@@ -5399,17 +5467,19 @@ BA.UI = (() => {
   }
 
   function syncSkillBtn() {
-    const b = document.getElementById('skillBtn');
-    if (!b || !game || !game.castleSkill) return;
-    const sk = game.castleSkill();
-    const cd = Math.ceil(game.skillCd || 0);
-    b.classList.toggle('ready', cd <= 0);
-    b.classList.toggle('cool', cd > 0);
-    b.disabled = cd > 0;
-    b.innerHTML = cd > 0
-      ? `<span class="sk-ic">${sk.icon}</span><span class="sk-tx">${sk.short}</span><b class="sk-cd">${cd}</b>`
-      : `<span class="sk-ic">${sk.icon}</span><span class="sk-tx">${sk.short}</span>`;
-    b.title = `${sk.name} — ${sk.desc} (${sk.cd}초 · ${sk.key} 키)`;
+    if (!game || !game.castleSkills) return;
+    game.castleSkills().forEach((sk, i) => {
+      const b = document.getElementById('skillBtn' + (i ? String(i + 1) : ''));
+      if (!b) return;
+      const cd = Math.ceil(game.skillCdOf(sk.id) || 0);
+      b.classList.toggle('ready', cd <= 0);
+      b.classList.toggle('cool', cd > 0);
+      b.disabled = cd > 0;
+      b.innerHTML = cd > 0
+        ? `<span class="sk-ic">${sk.icon}</span><span class="sk-tx">${sk.short}</span><b class="sk-cd">${cd}</b>`
+        : `<span class="sk-ic">${sk.icon}</span><span class="sk-tx">${sk.short}</span>`;
+      b.title = `${sk.name} — ${sk.desc} (${sk.cd}초 · ${sk.key} 키)`;
+    });
   }
 
   function fusionTagFor(id) {
@@ -5437,18 +5507,19 @@ BA.UI = (() => {
       const b = el('button', 'btn slim', '일시정지');
       b.onclick = () => { game.paused = !game.paused; b.textContent = game.paused ? '계속' : '일시정지'; A.ui(); };
       // 성채 액티브 스킬 (쿨타임)
-      const sk = game.castleSkill ? game.castleSkill() : null;
-      if (sk) {
-        const sb = el('button', 'btn skill' + (game.skillCd <= 0 ? ' ready' : ''), '');
-        sb.id = 'skillBtn';
+      const skills = game.castleSkills ? game.castleSkills() : [];
+      skills.forEach((sk, i) => {
+        const sb = el('button', 'btn skill', '');
+        sb.id = 'skillBtn' + (i ? String(i + 1) : '');
+        sb.dataset.skill = sk.id;
         sb.onclick = () => {
           A.ui();
-          if (game.castSkill()) { A.skill(); renderOffers(); }
+          if (game.castSkill(sk.id)) { A.skill(); renderOffers(); }
           else renderOffers();
         };
         actions.appendChild(sb);
-        syncSkillBtn();
-      }
+      });
+      if (skills.length) syncSkillBtn();
       // 속도 버튼 복제
       const sp = el('div', 'speed-box');
       [1, 2, 4].forEach(s => {
@@ -5870,6 +5941,9 @@ BA.UI = (() => {
       } else if (n.type === 'set') {
         toast(`${n.name} ${n.tier}/3 — ${n.bonus}`, 'ach');
         A.upgrade();
+      } else if (n.type === 'rebuild') {
+        banner(n.name, n.healed ? `성채 +${n.healed} · 방벽 ${n.shield}초` : `방벽 ${n.shield}초`);
+        toast(`${n.name} — 성채 ${n.healed ? '+' + n.healed : '유지'} · 방벽 ${n.shield}초`, 'ach');
       } else if (n.type === 'skill') {
         banner(n.name, '성채의 종이 울린다');
         toast(`${n.name} — 적 ${n.hit}기 타격`, 'ach');
@@ -6574,7 +6648,7 @@ BA.UI = (() => {
   function showSettings() {
     const endBest = (meta.endless && meta.endless.best) || 0;
     const dailyToday = (meta.daily && meta.daily.key === dailyInfo().key) ? meta.daily.best : 0;
-    const m = openModal(`<h2>설정</h2><div class="sub">성채의 설계자 · v5.0.0</div>
+    const m = openModal(`<h2>설정</h2><div class="sub">성채의 설계자 · v5.1.0</div>
       <div class="set-stats">
         <div><div class="lbl">런</div><div class="v">${meta.runs || 0}</div></div>
         <div><div class="lbl">누적 처치</div><div class="v">${(meta.kills || 0).toLocaleString()}</div></div>
@@ -6617,7 +6691,7 @@ BA.UI = (() => {
         <div class="help-step"><span class="n">3</span><div><b>미리보기를 읽는다.</b> 칸을 탭하면 새 경로·사거리 원·인접 시너지 ★가 즉시 보인다. 한 번 더 탭하면 확정.</div></div>
         <div class="help-step"><span class="n">4</span><div><b>골드로 강화한다.</b> 탑을 눌러 3단까지 강화하고 각성한다. 배치 단계의 <b>상점</b>에서 특산품을 사거나 유물을 새로고침한다.</div></div>
         <div class="help-step"><span class="n">5</span><div><b>3단 탑 둘을 융합한다.</b> 정해진 두 탑을 나란히 3단까지 올린 뒤 탑을 누르면 <b>전설</b>로 승급한다 — 용린 포대·폭풍우 성소·심판의 성광·화산의 심장·역병 사냥꾼.</div></div>
-        <div class="help-step"><span class="n">6</span><div><b>성채의 종을 쓴다.</b> 전투 중 독의 <b>🔔 심판</b>(또는 Q 키)이 40초마다 충전된다. 모든 적에게 피해·넉백·감속 — 보스는 피해 절반, 넉백 없음. 새는 적이 몰릴 때 눌러라.</div></div>
+        <div class="help-step"><span class="n">6</span><div><b>성채의 두 스킬을 쓴다.</b> 전투 중 독의 <b>🔔 심판</b>(Q, 40초)은 모든 적에게 피해·넉백, <b>🛡 재건</b>(W, 80초)은 성채 3 회복·감속·6초 방벽. 새는 적이 몰릴 때 눌러라.</div></div>
         <div class="help-step"><span class="n">7</span><div><b>다섯 막을 버틴다.</b> 8웨이브마다 보스, 마지막은 <b>세 번 변하는 설계자</b>. 막을 끝내면 유물 하나 — 세트 2/3개로 추가 효과. 성채 체력이 0이면 끝.</div></div>
       </div>
       <div class="close-row"><button class="btn" id="hclose">알겠다</button></div>`);
@@ -6631,7 +6705,7 @@ BA.UI = (() => {
         <div class="help-step"><span class="n">1</span><div><b>카드를 골라 땅에 놓는다.</b> 매 웨이브 사이 3장 중 1장을 무료로 배치한다.</div></div>
         <div class="help-step"><span class="n">2</span><div><b>길은 침공로 끝에서만 자란다.</b> 길이 길수록 적이 오래 맞는다. 칸을 탭하면 새 경로가 미리 보인다.</div></div>
         <div class="help-step"><span class="n">3</span><div><b>골드로 탑을 키운다.</b> 탑을 눌러 3단 강화, 그다음 각성. 성채 체력 0이면 끝.</div></div>
-        <div class="help-step"><span class="n">4</span><div><b>전투 중 🔔 심판.</b> 40초 쿨타임의 성채 스킬 — 모든 적을 밀어낸다.</div></div>
+        <div class="help-step"><span class="n">4</span><div><b>전투 중 성채 스킬.</b> 🔔 심판(40초·피해/넉백)과 🛡 재건(80초·회복/방벽).</div></div>
         <div class="help-step"><span class="n">5</span><div><b>상점·편성·융합.</b> 상점에서 특산품을 사고, 같은 계열 탑을 모으면 <b>시너지</b>가 켜진다. 3단 탑 둘을 붙이면 보랏빛 <b>융</b> 표식이 뜬다 — 탑을 눌러 전설로 융합하라.</div></div>
       </div>
       <div class="close-row"><button class="btn primary" id="frGo">성벽을 세우자</button></div>`);
@@ -6753,7 +6827,10 @@ BA.UI = (() => {
       if (e.key === 'Escape') { if (game.state !== 'endlessclear') closeModal(); closeSheet(); if (pendingCard) cancelPlace(); }
       if (e.key === ' ' && game.state === 'draft') { e.preventDefault(); startWave(); }
       if ((e.key === 'q' || e.key === 'Q') && game.state === 'battle') {
-        if (game.castSkill()) { A.skill(); renderOffers(); }
+        if (game.castSkill('judgment')) { A.skill(); renderOffers(); }
+      }
+      if ((e.key === 'w' || e.key === 'W') && game.state === 'battle') {
+        if (game.castSkill('rebuild')) { A.skill(); renderOffers(); }
       }
       if (['1', '2', '3', '4'].includes(e.key) && game.state === 'draft' && !game.offerUsed) {
         const i = +e.key - 1;
